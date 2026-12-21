@@ -1,12 +1,13 @@
 <%# The roles at a glance, in this game's words (Werewolf or Mafia), over
     the page so nothing under it moves: on the GM's game page and on
     players' phones. The button is games/_cheatsheet_button, in the top bar.
-    While a game is being played it lists only the roles in it, for
-    everyone; before and after, every role the app has. How many of each,
-    and what's been dealt before the start, is the GM's alone: pass counts,
-    { role_key => how many }. Locals: game, counts (GM only). %>
+    Phones always get every role the app has, with no hint of which are in
+    play: the GM never calls the Fool or Grandma at night, so they'd be a
+    surprise given away. The GM's (pass counts, { role_key => how many })
+    lists only the game's roles while it's being played, and marks what's
+    been dealt before that. Locals: game, counts (GM only). %>
 <% counts = local_assigns.fetch(:counts, {}) %>
-<% playing = game.active? %>
+<% playing = local_assigns.key?(:counts) && game.active? %>
 <% listed = playing ? Roles::REGISTRY.values & game.roles_in_play : Roles::REGISTRY.values %>
 <dialog id="cheatsheet" class="cheatsheet" aria-labelledby="cheatsheet_title" data-controller="cheatsheet"
         data-action="click->cheatsheet#backdrop click@window->cheatsheet#openFrom turbo:before-cache@document->cheatsheet#close">

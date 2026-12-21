@@ -88,9 +88,10 @@ A player's phone uses its own browser's. Hearth Auth's sign-in pages are
 English only (`hearth_auth.en.yml`). The admin pages are English too.
 
 The roles cheatsheet (`games/_cheatsheet`, a dialog on the GM's page and
-players' phones) gives each role its `short` line. During a game it lists only
-the roles in it, for everyone; before and after, all of them. A phone's never
-says how many of each, or what's been dealt before the start; the GM's does.
+players' phones) gives each role its `short` line. A phone's always lists every
+role and never says which are in play (the GM never calls the Fool or Grandma
+at night, so it would give them away). The GM's lists only the game's roles
+while it's played, with how many of each.
 
 Adding a role: `docs/adding-a-role.md`, plus `rules`, `short` and a
 `flavors.werewolf.roles.<key>` entry in both locales.

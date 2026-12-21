@@ -22,25 +22,19 @@ class CheatsheetTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a phone lists only the game's roles while it's played, and all of them before and after" do
+  test "a phone's is the same all game long, whatever was dealt" do
     post play_seat_path("WKND"), params: { player_id: @ana.id }
-    all = Roles::REGISTRY.size
-    { setup: all, night: 2, dawn: 2, day: 2, voting: 2, completed: all }.each do |status, listed|
+    sheets = %i[setup night dawn day voting completed].map do |status|
       @game.update!(status: status, day_number: 1)
       get play_path("WKND")
-      assert_select "#cheatsheet dt", listed, "during #{status}"
-      assert_select "#cheatsheet .status-chip", 0, "a phone never says what's dealt or how many"
+      assert_select "#cheatsheet dt", Roles::REGISTRY.size, "during #{status}"
+      assert_select "#cheatsheet .status-chip", 0, "a phone never says what's in play"
+      css_select("#cheatsheet").to_html
     end
+    assert_equal 1, sheets.uniq.size
   end
 
-  test "a role stays listed once everyone holding it is out" do
-    @game.update!(status: :day, day_number: 2)
-    @ana.eliminate!(how: "gm_override")
-    get play_path("WKND")
-    assert_select "#cheatsheet dt", text: "Werewolf"
-  end
-
-  test "the GM's marks the roles in this game" do
+  test "the GM's marks the roles in this game, and lists only those while it's played" do
     sign_in users(:gm)
     get game_path(@game)
     assert_select ".nav [data-cheatsheet-open]"
@@ -52,6 +46,10 @@ class CheatsheetTest < ActionDispatch::IntegrationTest
     assert_select "#cheatsheet dt", 2
     assert_select "#cheatsheet .status-chip", 1
     assert_select "#cheatsheet dt", text: /Villager\s+× 2/
+
+    @ana.eliminate!(how: "gm_override")
+    get game_path(@game)
+    assert_select "#cheatsheet dt", text: "Werewolf"
   end
 
   test "switching the game to Mafia tells the phones" do
