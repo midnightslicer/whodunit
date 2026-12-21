@@ -69,6 +69,8 @@ es:
     hex: Valor hexadecimal
 
   photo_picker:
+    wrong_type: debe ser una imagen JPEG, PNG o WebP
+    too_big: "debe pesar menos de %{megabytes} MB"
     label: Foto
     choose: Elegir una foto
     change: Cambiar la foto
@@ -204,6 +206,7 @@ es:
     quiet_night: Sale el sol. Todos pasaron la noche.
     player_saved: Sale el sol. Todos pasaron la noche.
     saved_private: "Atacaron a %{name}, pero tenía protección."
+    protected_private: "Protegieron a %{name}, pero no hubo ningún ataque."
     found_dead: "Encontraron muerto a %{name}."
     role_reveal: "Su rol: %{role}."
     voted_out:
@@ -359,6 +362,7 @@ es:
     reopen:
       nothing_during_setup: No hay nada que deshacer mientras se prepara.
       night_one: La noche 1 no tiene nada antes que deshacer.
+      another_active: Otra de tus partidas sigue en juego. Termínala antes de volver a esta.
       unknown_ending: No se pudo saber qué paso terminó la partida, así que no se cambió nada.
       night_name: la noche %{day}
       day_name: el día %{day}
@@ -577,7 +581,6 @@ es:
       read_out: Leer en voz alta
       only_you: Solo tú ves esto
       saved_hint: "%{note} Díselo a la mesa si en tu casa se anuncian los rescates."
-      protected_hint: "Protegieron a %{names}, pero no hubo ningún ataque."
       silenced_hint: "%{names} no puede hablar hoy."
       begin_day: Empezar el día
     day:
@@ -710,6 +713,7 @@ es:
       seat_taken: Alguien acaba de tomar ese lugar. Elige tu nombre otra vez.
       started: La partida ya empezó, así que nadie nuevo puede unirse. Pregúntale al narrador.
       photo_saved: Foto guardada.
+      photo_removed: Foto quitada.
       left: Devolviste el lugar.
 
   account:
@@ -722,6 +726,7 @@ es:
       username_hint_html: "La tele muestra tus partidas en %{address}. Corta y fácil de escribir con el control: minúsculas, números y guiones."
       language: Idioma
       language_auto: El mismo que este navegador
+      saved: Perfil guardado.
       language_hint: Para ti y la pantalla de la tele de tus partidas. Los teléfonos de los jugadores siguen su propio idioma.
       color: Tu color
       save: Guardar perfil

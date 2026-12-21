@@ -72,6 +72,8 @@ en:
     hex: Hex value
 
   photo_picker:
+    wrong_type: must be a JPEG, PNG or WebP image
+    too_big: "must be smaller than %{megabytes} MB"
     label: Photo
     choose: Choose a photo
     change: Change photo
@@ -210,6 +212,7 @@ en:
     # announce saves. The GM hears who was saved (saved_private, below).
     player_saved: The sun rises. Everyone made it through the night.
     saved_private: "%{name} was attacked, but protected."
+    protected_private: "%{name} was protected, but no one attacked them."
     found_dead: "%{name} was found dead."
     role_reveal: "Their role: %{role}."
     voted_out:
@@ -365,6 +368,7 @@ en:
     reopen:
       nothing_during_setup: There's nothing to undo while setting up.
       night_one: Night 1 has nothing before it to undo.
+      another_active: Another of your games is still being played. End it before going back to this one.
       unknown_ending: Couldn't tell which step ended the game, so nothing was changed.
       night_name: night %{day}
       day_name: day %{day}
@@ -583,7 +587,6 @@ en:
       read_out: Read out
       only_you: Only you see this
       saved_hint: "%{note} Tell the table if your house rules announce saves."
-      protected_hint: "%{names} was protected, but no one attacked them."
       silenced_hint: "%{names} can't speak today."
       begin_day: Start the day
     day:
@@ -716,6 +719,7 @@ en:
       seat_taken: Someone else just took that seat. Pick your name again.
       started: The game has started, so nobody new can join. Ask the game master.
       photo_saved: Photo saved.
+      photo_removed: Photo removed.
       left: You gave the seat back.
 
   account:
@@ -728,6 +732,7 @@ en:
       username_hint_html: "The TV shows your games at %{address}. Short and easy to type on a remote: lowercase letters, numbers and dashes."
       language: Language
       language_auto: The same as this browser
+      saved: Profile saved.
       language_hint: For you and your games' TV screen. Players' phones follow their own language.
       color: Your color
       save: Save profile

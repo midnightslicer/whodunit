@@ -45,7 +45,7 @@
     <%= form_with url: game_role_assignment_path(game),
           data: {
             controller: "deck-builder",
-            action: "turbo:morph@document->deck-builder#render",
+            action: "turbo:morph@document->deck-builder#refreshed",
             deck_builder_capacity_value: capacity,
             deck_builder_suggested_value: suggested.to_json,
             deck_builder_filler_value: Roles::Townsperson.key,

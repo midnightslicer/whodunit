@@ -12,6 +12,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_current_context
   around_action :switch_locale
+  around_action :use_browser_time_zone
 
   helper_method :app_name
 
@@ -42,6 +43,18 @@ class ApplicationController < ActionController::Base
   def browser_locale
     request.env["HTTP_ACCEPT_LANGUAGE"].to_s.split(",").filter_map { |entry| entry[/\A\s*([a-zA-Z]{2})/, 1]&.downcase&.to_sym }
       .find { |locale| I18n.available_locales.include?(locale) }
+  end
+
+  # Dates (and "Saturday night" for a new game) follow the viewer's clock,
+  # from the `tz` cookie application.js sets, else UTC.
+  def use_browser_time_zone(&)
+    Time.use_zone(browser_time_zone || Time.zone_default, &)
+  end
+
+  def browser_time_zone
+    ActiveSupport::TimeZone[cookies[:tz].to_s] if cookies[:tz].present?
+  rescue ArgumentError, TZInfo::InvalidTimezoneIdentifier
+    nil
   end
 
   # Not there, or not yours to see: the 404 page (public/404.html) for a

@@ -9,7 +9,7 @@ module Roles
 
     def initialize(game)
       @game = game
-      @protected_ids = []
+      @protected = []
       @deaths = []
       @kill_blocked = false
       @saved = []
@@ -21,10 +21,16 @@ module Roles
     # Protection roles must resolve within the protection band
     # (night_priority <= Roles::Base::PROTECTION_PRIORITY).
     def protect(player)
-      @protected_ids << player.id if player
+      @protected |= [ player ] if player
     end
 
-    def protected?(player) = @protected_ids.include?(player.id)
+    # Protected players nobody attacked, for the GM's dawn notes. Only
+    # protections that really landed: a silenced Doctor's isn't here.
+    def protected_in_vain
+      (@protected - @saved).reject { |player| @deaths.include?(player) }
+    end
+
+    def protected?(player) = @protected.include?(player)
 
     # Kills the target unless protected, logging the public death
     # announcement. A nil target is a no-op. Kills requested before the
@@ -59,6 +65,10 @@ module Roles
     private
 
     def apply_kill(player, how)
+      # Two killers can pick the same person (the Mafia and the Vigilante):
+      # they die, and are announced, once.
+      return if @deaths.include?(player)
+
       if protected?(player)
         @kill_blocked = true
         @saved << player unless @saved.include?(player)

@@ -27,9 +27,17 @@ export default class extends Controller {
   connect() {
     this.inputTarget.hidden = true
     this.chooseTarget.hidden = false
+    // A live refresh would bring back the plain file input the server
+    // renders for browsers without JavaScript.
+    this.keepChooser = (event) => {
+      const ours = event.target === this.inputTarget || event.target === this.chooseTarget
+      if (ours && event.detail.attributeName === "hidden") event.preventDefault()
+    }
+    this.element.addEventListener("turbo:before-morph-attribute", this.keepChooser)
   }
 
   disconnect() {
+    this.element.removeEventListener("turbo:before-morph-attribute", this.keepChooser)
     this.bitmap?.close?.()
   }
 
@@ -100,6 +108,13 @@ export default class extends Controller {
     this.showPreview(canvas.toDataURL("image/png"))
     this.dialogTarget.close()
     if (this.autosaveValue) this.autosave()
+  }
+
+  // "Remove photo" was ticked. The file field may still hold the photo just
+  // uploaded, and a new photo wins over removing (SmallPhoto), so empty it.
+  remove() {
+    this.inputTarget.value = ""
+    this.autosave()
   }
 
   // Saves the form for the photo alone, and says so (photo_autosave=1), so

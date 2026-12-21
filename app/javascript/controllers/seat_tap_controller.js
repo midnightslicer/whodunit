@@ -9,9 +9,13 @@ export default class extends Controller {
   static targets = ["tools", "startButton", "bar", "prompt", "form", "list", "item", "number"]
 
   connect() {
-    this.order = []
-    this.onSubmit = () => this.fill()
+    this.order ||= [] // a refresh that moves the list connects it again, mid-tap
+    this.onSubmit = () => {
+      this.fill()
+      this.tapping = false
+    }
     if (this.hasFormTarget) this.formTarget.addEventListener("submit", this.onSubmit)
+    this.refreshed()
   }
 
   disconnect() {
@@ -20,15 +24,31 @@ export default class extends Controller {
 
   start() {
     this.order = []
+    this.tapping = true
+    this.show()
+    this.barTarget.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }
+
+  show() {
     this.element.classList.add("is-tapping")
     this.barTarget.hidden = false
     this.toolsTarget.hidden = true
     this.render()
-    this.barTarget.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }
+
+  // A live refresh (someone joining from their phone) redraws the list as
+  // the server knows it. Carry on tapping where the GM was, with whoever is
+  // at the table now.
+  refreshed() {
+    if (!this.tapping) return
+    const here = this.itemTargets.map((item) => item.dataset.id)
+    this.order = this.order.filter((id) => here.includes(id))
+    this.show()
   }
 
   cancel() {
     this.order = []
+    this.tapping = false
     this.element.classList.remove("is-tapping")
     this.barTarget.hidden = true
     this.toolsTarget.hidden = false

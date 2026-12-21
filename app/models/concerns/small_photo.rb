@@ -42,7 +42,7 @@ module SmallPhoto
     attachment = public_send(name)
     return unless attachment_changes[name.to_s] && attachment.attached?
 
-    errors.add(name, "must be a JPEG, PNG or WebP image") unless TYPES.include?(attachment.blob.content_type)
-    errors.add(name, "must be smaller than #{MAX_BYTES / 1.megabyte} MB") if attachment.blob.byte_size > MAX_BYTES
+    errors.add(name, I18n.t("photo_picker.wrong_type")) unless TYPES.include?(attachment.blob.content_type)
+    errors.add(name, I18n.t("photo_picker.too_big", megabytes: MAX_BYTES / 1.megabyte)) if attachment.blob.byte_size > MAX_BYTES
   end
 end

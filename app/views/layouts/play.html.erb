@@ -23,7 +23,7 @@
       and flashes. Signed out, so application.js keeps nothing in Turbo's
       cache: Back can't show a card on a phone passed round the table. %>
   <body class="play-body"
-        data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:morph-element->keep-draft#morphed turbo:submit-start->keep-draft#sent">
+        data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:before-morph-attribute->keep-draft#keepOpen turbo:morph-element->keep-draft#morphed turbo:submit-start->keep-draft#sent">
     <header class="play-header">
       <%= link_to new_play_path, class: "nav-brand" do %><%= icon(:moon) %><span><%= app_name %></span><% end %>
     </header>

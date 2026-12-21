@@ -65,8 +65,11 @@ class NightResolver
 
   def apply_actions(actions)
     night = Roles::NightContext.new(@game)
-    interceptors = @game.roles_in_play
-    actions.sort_by { |role, _| role.night_priority }.each do |role, action|
+    # In night_priority order too, then seat order: a silenced player's
+    # action must be stopped before anyone they visit reacts to it, however
+    # the table is seated. (sort_by alone doesn't keep ties in order.)
+    interceptors = @game.roles_in_play.sort_by.with_index { |role, index| [ role.night_priority, index ] }
+    actions.sort_by.with_index { |(role, _), index| [ role.night_priority, index ] }.each do |role, action|
       # Past the protection band every save is in: apply any kills held
       # back for it (e.g. Grandma shooting a pre-protection visitor).
       night.protections_settled! if role.night_priority > Roles::Base::PROTECTION_PRIORITY
@@ -81,6 +84,9 @@ class NightResolver
     # reads like a quiet night). The dawn screen shows these to the GM.
     night.saved.each do |player|
       @game.log_event!(event_type: "saved", description: @game.t("events.saved_private", name: player.name), public: false)
+    end
+    night.protected_in_vain.each do |player|
+      @game.log_event!(event_type: "protected", description: @game.t("events.protected_private", name: player.name), public: false)
     end
 
     # No role logged a death: tell the town the night was survivable.

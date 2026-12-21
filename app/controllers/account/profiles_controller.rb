@@ -9,7 +9,7 @@ module Account
 
     def update
       if ProfileUpdate.new(@user, params: params).save
-        redirect_to account_root_path, notice: "Profile saved."
+        redirect_to account_root_path, notice: t("account.profile.saved")
       else
         render :show, status: :unprocessable_content
       end

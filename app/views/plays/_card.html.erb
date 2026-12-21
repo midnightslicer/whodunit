@@ -13,7 +13,9 @@
         <p class="meta-line">
           <% if game.completed? %>
             <%= icon(:trophy) %><%= game.winning_team ? t("plays.card.wins", team: game.winning_team_name) : t("plays.card.ended") %>
-          <% elsif !player.alive? %>
+          <%# publicly_alive?: at dawn, someone killed tonight finds out when
+              the GM says so, not from their phone first. %>
+          <% elsif !game.publicly_alive?(player) %>
             <%= icon(:skull) %><%= t("plays.card.out") %>
           <% elsif game.setup? %>
             <%= icon(:clock) %><%= t("plays.card.waiting") %>

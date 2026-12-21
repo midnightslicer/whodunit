@@ -43,6 +43,8 @@ phone render and every live broadcast. How it's kept:
 - A phone is a random token in a signed, httponly, permanent cookie
   (`PlaysController`). Claiming a seat stores only its SHA-256
   (`Player#claim_digest`). `plays/_card` renders `@me` and nothing else.
+- At dawn nobody but the GM knows who died: the TV and the victim's own
+  phone both go by `Game#publicly_alive?`, never `player.alive?`.
 - A seat claimed after the game has started is `claim_pending`: that phone
   shows no role until the GM taps "Yes, it's them" on the game page
   (`PlayersController#approve_claim`), so nobody can type the code and
@@ -80,7 +82,8 @@ Role classes take the game: `display_name(game)`, `night_prompt(game)`,
 
 English and Spanish (`en.yml`, `es.yml`) must have the same keys:
 `test/i18n_completeness_test.rb` fails otherwise. The language is the
-user's choice (account page), else the browser's. The TV uses the GM's.
+user's choice (account page), else the browser's. The TV uses the GM's
+(`User#tv_locale`: their choice, else the browser they last ran a game in).
 A player's phone uses its own browser's. Hearth Auth's sign-in pages are
 English only (`hearth_auth.en.yml`). The admin pages are English too.
 
@@ -165,7 +168,8 @@ One active game per GM (`only_one_active_game_per_user`).
 - Open without sign-in, on purpose: `/up`, `/setup` (first run, behind the
   setup code outside development), Hearth Auth's sign-in pages,
   `/invitations/:token`, **the TV** (`/watch/:username`), **joining**
-  (`/play`, `/play/:code/*`, rate limited per IP) and **player photos**
+  (`/play`, `/play/:code/*`, wrong codes limited per IP; never limit plain
+  page loads, as a whole table shares one address) and **player photos**
   (`/photos/:signed_id`, signed for 12 hours). Everything else needs sign-in.
 - Action Cable connections are anonymous (`ApplicationCable::Connection`);
   streams are authorized by Turbo's signed stream names, which only the

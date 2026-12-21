@@ -31,7 +31,8 @@
       </button>
       <% if saved %>
         <label class="inline-check">
-          <%= form.check_box :"remove_#{attribute}", data: { photo_upload_target: "remove" } %>
+          <%= form.check_box :"remove_#{attribute}", data: { photo_upload_target: "remove",
+                                                                    action: ("change->photo-upload#remove" if local_assigns[:autosave]) }.compact %>
           <%= t("photo_picker.remove") %>
         </label>
       <% end %>

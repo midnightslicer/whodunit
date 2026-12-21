@@ -12,8 +12,22 @@ export default class extends Controller {
   keep(event) {
     const field = event.target
     const incoming = event.detail.newElement
+    // An open dialog (cropping a photo) is something half done too.
+    if (incoming && field instanceof HTMLDialogElement && field.open) {
+      event.preventDefault()
+      return
+    }
     // No incoming element: the field is gone from the page, so let it go.
     if (incoming && edited(field) && !matches(field, incoming)) event.preventDefault()
+  }
+
+  // The server renders every <details> closed, so a refresh would shut what
+  // the person has open (a ballot, "More" on a player's card). The small
+  // menus are left out: using one is meant to close it.
+  keepOpen(event) {
+    const { target, detail } = event
+    if (target instanceof HTMLDetailsElement && detail.attributeName === "open" &&
+        detail.mutationType === "remove" && !target.matches("[data-controller~=menu]")) event.preventDefault()
   }
 
   // Morphing a <select> updates its options' `selected` attributes but not

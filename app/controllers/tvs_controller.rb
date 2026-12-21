@@ -18,6 +18,6 @@ class TvsController < ApplicationController
 
   # The TV speaks the GM's language.
   def page_locale
-    User.find_by(username: params[:username].to_s.downcase)&.locale.presence
+    User.find_by(username: params[:username].to_s.downcase)&.tv_locale
   end
 end

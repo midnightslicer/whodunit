@@ -12,22 +12,20 @@
   <% end %>
   <%# For the GM alone, one note per line: who a protection saved (tell the
       table only if your house rules announce saves), who was protected
-      with no attack, and who can't speak today. Saves are logged
-      privately by NightResolver; the public news never mentions them. %>
+      with no attack, and who can't speak today. Saves and
+      protections are logged privately by NightResolver; the public news never mentions them. %>
   <% saves = game.game_events.where(day_number: game.day_number, phase: "night", event_type: "saved", public: false).chronological.to_a %>
-  <% protected_only = game.night_actions.where(day_number: game.day_number, action_type: "protect").where.not(target_player_id: nil)
-       .includes(:target_player).map(&:target_player).uniq
-       .reject { |player| saves.any? { |event| event.description.include?(player.name) } } %>
+  <% protections = game.game_events.where(day_number: game.day_number, phase: "night", event_type: "protected", public: false).chronological.to_a %>
   <% silenced_players = game.players.alive.select { |player| player.role_effects.include?(:silenced) } %>
-  <% if saves.any? || protected_only.any? || silenced_players.any? %>
+  <% if saves.any? || protections.any? || silenced_players.any? %>
     <div class="gm-notes">
       <p class="gm-notes-label"><%= icon(:lock) %><%= t(".only_you") %></p>
       <ul>
         <% saves.each do |event| %>
           <li class="gm-note is-save"><%= icon(:shield) %><span><%= t(".saved_hint", note: event.description) %></span></li>
         <% end %>
-        <% if protected_only.any? %>
-          <li class="gm-note"><%= icon(:shield) %><span><%= t(".protected_hint", names: protected_only.map(&:name).to_sentence) %></span></li>
+        <% protections.each do |event| %>
+          <li class="gm-note"><%= icon(:shield) %><span><%= event.description %></span></li>
         <% end %>
         <% if silenced_players.any? %>
           <li class="gm-note"><%= icon(:mic_off) %><span><%= t(".silenced_hint", names: silenced_players.map(&:name).to_sentence) %></span></li>

@@ -46,7 +46,7 @@
   <% unless @game.completed? %>
     <%# Below the step forward: the table to look things up in and fix,
         set well apart so the big button above is plainly the next step. %>
-    <div class="table-section">
+    <div class="table-section" id="table_section">
       <h2 class="table-section-heading"><%= icon(:sliders) %><%= t("games.roster.section_heading") %></h2>
       <%= render "games/roster", game: @game %>
       <%= render "games/gm_tools", game: @game %>

@@ -70,16 +70,13 @@ class User < ApplicationRecord
 
   def full_name = [ first_name, last_name ].compact_blank.join(" ")
 
-  # What the TV screen shows right now: the game in progress; else a
-  # finished game's results for a while; else a game being set up, with
-  # its join code, so players can join from their phones.
-  # The game the GM touched last, of those worth showing: one in play, one
-  # that ended within the hour, or one being set up today. So a new game
-  # (or the GM opening one still being set up) takes over the TV with its
-  # join code, even straight after another game's result.
+  # What the TV screen shows right now: the game in play, if there is one.
+  # Otherwise whichever the GM touched last: a game that ended within the
+  # hour (its result), or one being set up today (its join code). So a new
+  # game (or the GM opening one still being set up) takes over the TV, even
+  # straight after another game's result, but never mid-game.
   def tv_game
-    games.active
-      .or(games.completed.where(updated_at: RESULTS_VISIBLE_FOR.ago..))
+    games.active.first || games.completed.where(updated_at: RESULTS_VISIBLE_FOR.ago..)
       .or(games.setup.where(updated_at: SETUP_VISIBLE_FOR.ago..))
       .order(updated_at: :desc, id: :desc).first
   end
@@ -94,9 +91,13 @@ class User < ApplicationRecord
     replacing&.send_phones_along
   end
 
+  # The language the TV speaks: the one picked on the account page, else the
+  # one this GM's own browser last ran a game in (GmController).
+  def tv_locale = locale.presence || browser_locale.presence
+
   # Re-renders the TV for whatever tv_game is now, in the GM's language.
   def broadcast_tv
-    I18n.with_locale(locale.presence || I18n.default_locale) do
+    I18n.with_locale(tv_locale || I18n.default_locale) do
       # Morphed, not swapped: the photos and the roster's fitted layout
       # (tv_fit_controller.js) stay put, and only what changed updates.
       broadcast_replace_to [ self, :tv ], target: "tv", partial: "tvs/screen", locals: { user: self, game: tv_game },

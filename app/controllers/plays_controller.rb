@@ -15,12 +15,13 @@
 class PlaysController < ApplicationController
   DEVICE_COOKIE = :device
 
-  # Guessing codes is slow on purpose. Typing a code and opening /play/XXXX
-  # count together.
-  rate_limit to: 20, within: 1.minute, only: %i[find show], name: "play-code", with: -> {
-    redirect_to new_play_path, alert: t("plays.flash.too_many")
-  }
-  rate_limit to: 20, within: 1.minute, only: %i[claim join photo leave], name: "play-seat", with: -> {
+  # Guessing codes is slow on purpose: after this many wrong ones in a
+  # minute, an address can't open any game it isn't already seated in. Only
+  # wrong codes count. Everyone at the table is on the same wifi, so one
+  # address, and every phone fetches its card at every step of the game.
+  WRONG_CODES_PER_MINUTE = 20
+  # Taking seats, for a whole table at once.
+  rate_limit to: 60, within: 1.minute, only: %i[claim join photo leave], name: "play-seat", with: -> {
     redirect_to new_play_path, alert: t("plays.flash.too_many")
   }
 
@@ -36,7 +37,10 @@ class PlaysController < ApplicationController
 
   def find
     game = Game.find_by_join_code(params[:code])
-    if game
+    count_wrong_code unless game
+    if too_many_wrong_codes?
+      redirect_to new_play_path, alert: t("plays.flash.too_many")
+    elsif game
       redirect_to play_path(game.join_code)
     else
       redirect_to new_play_path(code: params[:code].to_s.upcase.first(8)),
@@ -121,7 +125,7 @@ class PlaysController < ApplicationController
     if @me.update(params.expect(player: [ :photo, :remove_photo ]))
       @game.broadcast_to_gm
       @game.broadcast_tv
-      redirect_to play_path(@game.join_code), notice: t("plays.flash.photo_saved")
+      redirect_to play_path(@game.join_code), notice: t(@me.photo_saved? ? "plays.flash.photo_saved" : "plays.flash.photo_removed")
     else
       redirect_to play_path(@game.join_code), alert: @me.errors.full_messages.to_sentence
     end
@@ -142,12 +146,25 @@ class PlaysController < ApplicationController
     @game = Game.find_by_join_code(params[:code])
     return if @game
 
-    redirect_to new_play_path, alert: t("plays.flash.no_game", code: params[:code].to_s.upcase)
+    count_wrong_code
+    redirect_to new_play_path,
+      alert: too_many_wrong_codes? ? t("plays.flash.too_many") : t("plays.flash.no_game", code: params[:code].to_s.upcase)
   end
 
   def set_me
     @me = @game.players.find_by(claim_digest: device_digest)
+    redirect_to new_play_path, alert: t("plays.flash.too_many") if @me.nil? && too_many_wrong_codes?
   end
+
+  def count_wrong_code
+    self.class.cache_store.increment(wrong_codes_key, 1, expires_in: 1.minute)
+  end
+
+  def too_many_wrong_codes?
+    self.class.cache_store.read_counter(wrong_codes_key).to_i > WRONG_CODES_PER_MINUTE
+  end
+
+  def wrong_codes_key = "play-wrong-codes:#{request.remote_ip}"
 
   # The phone's token, made the first time it's needed. httponly: no script
   # on the page can read it.
@@ -165,7 +182,10 @@ class PlaysController < ApplicationController
 
   # This GM's newer, unfinished game in which this phone holds a seat; or,
   # once this game is off the TV, the newer game the TV shows for joining.
+  # A game in play keeps its phones: they move on once it's over.
   def next_game_for_phone
+    return if @game.active?
+
     newer = @game.user.games.unfinished.where(created_at: @game.created_at..).where.not(id: @game.id)
     token = cookies.signed[DEVICE_COOKIE]
     seated = token.present? &&

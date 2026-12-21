@@ -3,6 +3,13 @@ import { Turbo } from "@hotwired/turbo-rails"
 import "./controllers"
 import { confirmWithDialog } from "./lib/confirm"
 
+// Tell the server which time zone this browser is in, so a game made on
+// Saturday evening is "Saturday night" (ApplicationController).
+try {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (zone) document.cookie = `tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; samesite=lax`
+} catch {}
+
 // Every data-turbo-confirm asks in the app's own dialog (lib/confirm.js).
 Turbo.config.forms.confirm = confirmWithDialog
 

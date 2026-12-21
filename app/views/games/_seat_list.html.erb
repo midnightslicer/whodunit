@@ -4,7 +4,7 @@
     Either way the seats can be put in order: drag the grip (desktop), or
     "Tap in seat order" (phones), then tap each person going round the
     table. Locals: game, players, editable. %>
-<div data-controller="seat-tap">
+<div id="seat_tap" data-controller="seat-tap" data-action="turbo:morph@document->seat-tap#refreshed">
 <% if players.size > 1 %>
   <div class="seat-tools" data-seat-tap-target="tools">
     <button type="button" class="btn btn-quiet btn-small" data-action="seat-tap#start" data-seat-tap-target="startButton">

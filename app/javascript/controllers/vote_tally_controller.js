@@ -14,7 +14,19 @@ export default class extends Controller {
   static targets = ["row", "picker", "current", "decree", "summary"]
   static values = { skip: String, out: String, nobody: String, tie: String, empty: String, decree: String }
 
-  connect() { this.update() }
+  // Also runs again when a refresh moves the form (a banner appearing above
+  // it), so it puts the picks back too.
+  connect() { this.refreshed() }
+
+  // A live refresh (a phone joining mid-vote) keeps the picks (keep_draft)
+  // but redraws the buttons and the tally as the server knows them: every
+  // ballot on Skip. Show the picks again.
+  refreshed() {
+    for (const input of this.element.querySelectorAll(".ballot-row input[type=radio]:checked")) {
+      if (!input.defaultChecked) this.showChoice(input)
+    }
+    this.update()
+  }
 
   // A tile was chosen. Arrow keys also move between radios (and fire this),
   // so only a pointer pick closes the picker; the keyboard closes it with

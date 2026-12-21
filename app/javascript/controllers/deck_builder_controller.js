@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // deck of exactly one card per player: +/− steppers per role, a tray of
 // card-back slots that take on each team's color, a "fill the rest"
 // shortcut on the filler role, and a submit button that stays disabled
-// (relabelled "N slots left") until the deck is full — going over the
+// ("N slots left" shows above it) until the deck is full — going over the
 // player count is impossible from the UI. With the deck full, + on a
 // special role swaps one filler card (Villager) for it.
 //
@@ -23,7 +23,18 @@ export default class extends Controller {
   }
 
   connect() {
-    this.dealLabel = this.submitTarget.value
+    this.render()
+  }
+
+  // After a live refresh the table may be smaller than a half-built deck:
+  // take the extra cards from the filler, or start from the suggestion.
+  refreshed() {
+    const extra = -this.remaining()
+    if (extra > 0) {
+      const filler = this.input(this.fillerValue)
+      if (this.count(filler) < extra) return this.reset()
+      filler.value = this.count(filler) - extra
+    }
     this.render()
   }
 
@@ -76,7 +87,6 @@ export default class extends Controller {
     this.statusTarget.textContent = full ? this.fullLabelValue : this.slotsLabel(remaining)
     this.statusTarget.classList.toggle("is-full", full)
 
-    this.submitTarget.value = full ? this.dealLabel : this.slotsLabel(remaining)
     this.submitTarget.disabled = !full
     const fillers = this.count(this.input(this.fillerValue))
     this.plusTargets.forEach((button) => {

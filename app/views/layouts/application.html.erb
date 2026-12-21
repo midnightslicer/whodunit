@@ -38,7 +38,7 @@
       keep-draft: live refreshes (players joining, another device moving the
       game on) never wipe a half-typed field. %>
   <body <%= "data-signed-in" if user_signed_in? %>
-        data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:morph-element->keep-draft#morphed turbo:submit-start->keep-draft#sent">
+        data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:before-morph-attribute->keep-draft#keepOpen turbo:morph-element->keep-draft#morphed turbo:submit-start->keep-draft#sent">
     <nav class="nav">
       <div class="nav-inner">
         <%= render "layouts/nav" %>

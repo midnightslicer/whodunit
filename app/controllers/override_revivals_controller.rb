@@ -17,9 +17,12 @@ class OverrideRevivalsController < GmController
     end
 
     Game.transaction do
+      # Killed tonight and not announced yet: coming back is tonight's news
+      # too, so it stays off the TV until the day starts, like the death.
+      phase = game.publicly_alive?(player) ? "night" : game.status
       player.revive!
       game.log_event!(event_type: "player_revived",
-        description: game.t("events.gm_revived", name: player.name), public: true)
+        description: game.t("events.gm_revived", name: player.name), public: true, phase: phase)
       GameOutcome.check!(game)
     end
 

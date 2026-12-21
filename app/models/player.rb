@@ -60,7 +60,7 @@ class Player < ApplicationRecord
   scope :eliminated, -> { where(alive: false) }
 
   after_update_commit -> { game.broadcast_tv },
-    if: -> { saved_change_to_alive? || saved_change_to_silence_override? }
+    if: -> { saved_change_to_alive? || saved_change_to_silence_override? || saved_change_to_claim_digest? }
   # The player's own phone: a new role, out or back in, a new name. A seat
   # freed or given back tells the phone that held it, which then shows the
   # seat picker.
@@ -68,6 +68,12 @@ class Player < ApplicationRecord
     if: -> { saved_change_to_role_key? || saved_change_to_alive? || saved_change_to_name? || saved_change_to_claim_pending? }
   after_update_commit -> { broadcast_refresh_to self, :card, claim_digest_before_last_save },
     if: -> { saved_change_to_claim_digest? && claim_digest_before_last_save.present? }
+
+  # Taken off the table (or the whole game deleted): the phone finds out now,
+  # not whenever it's next opened.
+  # A block, not :broadcast_card again: Rails keeps one commit callback per
+  # method name, so naming it here would switch off the one above.
+  after_destroy_commit -> { broadcast_card }
 
   # A phone's device token (a random secret in its cookie) as it's stored:
   # only its SHA-256, so the database never holds anything that opens a card.

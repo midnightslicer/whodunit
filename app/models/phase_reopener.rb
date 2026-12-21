@@ -49,6 +49,15 @@ class PhaseReopener
   end
 
   def reopen_from_completed
+    # Only one game may be in play (Game#only_one_active_game_per_user).
+    if @game.user.games.active.exists?
+      return Result.new(ok: false, error: I18n.t("resolvers.reopen.another_active"))
+    end
+
+    Game.transaction { unwind_ending }
+  end
+
+  def unwind_ending
     ended = @game.game_events.where(event_type: "game_ended").order(:id).last
     ended&.destroy
 

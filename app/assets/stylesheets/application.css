@@ -1844,15 +1844,17 @@ form[aria-busy="true"] .btn {
 /* ---------- The vote ---------- */
 .ballot-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 /* The voter, then their vote as a big button. Side by side when there's
-   room; the open grid of faces always takes the whole row. */
+   room. Opening one leaves the name and the button exactly where they
+   were: the faces open under the button, in its own column. */
 .ballot-row {
   display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem;
   padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
   scroll-margin: 1rem 0 8rem;
 }
 @media (min-width: 40rem) {
-  .ballot-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-  .ballot-picker[open], .decree-check { grid-column: 1 / -1; }
+  .ballot-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+  .ballot-main { min-height: 3.5rem; } /* as tall as .ballot-current, so they line up */
+  .decree-check { grid-column: 1 / -1; }
 }
 .ballot-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
 .ballot-name { font-weight: 600; font-size: 1.0625rem; margin: 0; overflow-wrap: anywhere; }

@@ -59,7 +59,7 @@
       <tbody>
         <% @past_games.each do |game| %>
           <tr>
-            <td><%= link_to game.name, game %><br><small><%= l(game.updated_at.to_date, format: :long) %></small></td>
+            <td><%= link_to game.name, game %><br><small><%= l(game.updated_at.in_time_zone.to_date, format: :long) %></small></td>
             <td><%= game.winning_team_name || t(".no_winner") %></td>
             <td><%= game.day_number %></td>
             <td><%= game.players.size %></td>

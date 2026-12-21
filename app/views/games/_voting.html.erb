@@ -15,7 +15,7 @@
   <p class="page-intro"><%= t(".hint") %></p>
 </div>
 <%= form_with url: game_vote_resolution_path(game), class: "vote-form",
-      data: { controller: "vote-tally", vote_tally_skip_value: t(".skip"),
+      data: { controller: "vote-tally", action: "turbo:morph@document->vote-tally#refreshed", vote_tally_skip_value: t(".skip"),
               vote_tally_out_value: t(".tally_out"), vote_tally_nobody_value: t(".tally_nobody"),
               vote_tally_tie_value: t(".tally_tie"), vote_tally_empty_value: t(".tally_empty"),
               vote_tally_decree_value: t(".tally_decree") } do |f| %>
