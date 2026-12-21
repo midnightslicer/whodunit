@@ -102,14 +102,29 @@ es:
     mafia: La Mafia
     jester: El Bufón
 
+  # The roles at a glance (games/_cheatsheet), one line each: roles.<key>.short.
+  cheatsheet:
+    button: "Roles"
+    title: "Todos los roles"
+    in_game:
+      one: "En esta partida"
+      other: "En esta partida × %{count}"
+    close: "Entendido"
+    wins:
+      town: "Gana cuando ya no queda nadie de la Mafia."
+      mafia: "Gana cuando son tantos como todos los demás."
+      neutral: "Tiene su propia forma de ganar."
+
   roles:
     townsperson:
+      short: "Sin poder de noche. De día habla, observa y vota."
       name: Aldeano
       rules: |-
         No tienes poder de noche. De día, habla, observa y vota: encuentra a la Mafia y expúlsala.
 
         Ganas con el pueblo, cuando ya no quede nadie de la Mafia.
     mafia:
+      short: "Cada noche, entre todos, matan a una persona."
       name: Mafia
       night_prompt: ¿A quién mata la Mafia?
       summary: La Mafia fue por %{name}.
@@ -119,6 +134,7 @@ es:
 
         Ganas con la Mafia, cuando sean tantos como todos los demás.
     doctor:
+      short: "Cada noche protege a una persona. Puede ser a sí mismo."
       name: Doctor
       night_prompt: ¿A quién protege el Doctor?
       summary: El Doctor protegió a %{name}.
@@ -128,6 +144,7 @@ es:
 
         Ganas con el pueblo.
     investigator:
+      short: "Cada noche averigua si una persona es de la Mafia."
       name: Investigador
       night_prompt: "¿A quién investiga el Investigador? Díselo en voz baja: Mafia o no."
       summary: El Investigador investigó a %{name}.
@@ -137,12 +154,14 @@ es:
 
         Ganas con el pueblo.
     jester:
+      short: "Gana por su cuenta si el pueblo lo expulsa."
       name: Bufón
       rules: |-
         Vas por tu cuenta. Ganas, y la partida termina, si el pueblo te expulsa. Hazte el sospechoso para que te expulsen, pero sin que se den cuenta.
 
         Si te matan de noche, simplemente pierdes.
     boxer:
+      short: "Cada noche golpea a una persona, que no puede hablar al día siguiente."
       name: Boxeador
       night_prompt: ¿A quién golpea el Boxeador?
       summary: El Boxeador golpeó a %{name}.
@@ -153,6 +172,7 @@ es:
 
         Ganas con el pueblo.
     grandma:
+      short: "Dispara a la primera persona que la visite de noche, sea quien sea. Un solo disparo."
       name: Abuela
       shot_visitor: "%{grandma} le disparó a %{visitor} con la escopeta. Ya no le quedan balas."
       rules: |-
@@ -160,6 +180,7 @@ es:
 
         Ganas con el pueblo.
     bomb:
+      short: "Quien la visite de noche la hace explotar: mueren los dos."
       name: Bomba
       exploded: "%{bomb} explotó. %{visitor} la tocó y quedó atrapado en la explosión."
       rules: |-
@@ -167,6 +188,7 @@ es:
 
         Ganas con el pueblo.
     veteran:
+      short: "Sobrevive a un ataque de la Mafia, y quien lo atacó no puede hablar al día siguiente."
       name: Veterano
       defense_announcement: Alguien se metió con un veterano anoche y perdió. Está demasiado magullado para hablar hoy.
       rules: |-
@@ -174,6 +196,7 @@ es:
 
         Ganas con el pueblo.
     vigilante:
+      short: "Una sola bala en toda la partida, para disparar a cualquiera cualquier noche."
       name: Vigilante
       night_prompt: "¿A quién dispara el Vigilante? Una sola bala para toda la partida: elige Nadie para guardarla."
       summary: El Vigilante le disparó a %{name}. La bala se gastó.
@@ -183,6 +206,7 @@ es:
 
         Ganas con el pueblo.
     silencer:
+      short: "Es de la Mafia. Cada noche hace fallar el poder nocturno de una persona."
       name: Silenciador
       night_prompt: ¿A quién silencia el Silenciador?
       summary: El Silenciador silenció a %{name}.
@@ -193,6 +217,7 @@ es:
 
         Ganas con la Mafia.
     mayor:
+      short: "Una vez por partida, la persona a la que vote queda fuera, digan lo que digan los votos."
       name: Alcalde
       decree_checkbox: Decreto del alcalde (una vez por partida)
       decree_announcement: "Por decreto del alcalde, %{name} queda fuera."
@@ -231,6 +256,9 @@ es:
 
   flavors:
     werewolf:
+      cheatsheet:
+        wins:
+          town: "Gana cuando ya no queda ningún hombre lobo."
       teams:
         town: La aldea
         mafia: Los hombres lobo
@@ -246,6 +274,7 @@ es:
 
             Ganas con la aldea, cuando ya no quede ningún hombre lobo.
         mafia:
+          short: "Cada noche, entre todos, atacan a una persona."
           name: Hombre lobo
           night_prompt: ¿A quién atacan los hombres lobo?
           summary: Los hombres lobo fueron por %{name}.
@@ -255,6 +284,7 @@ es:
 
             Ganas con los hombres lobo, cuando sean tantos como todos los demás.
         doctor:
+          short: "Cada noche protege a una persona. Puede ser a sí misma."
           name: Curandera
           night_prompt: ¿A quién protege la Curandera?
           summary: La Curandera protegió a %{name}.
@@ -264,6 +294,7 @@ es:
 
             Ganas con la aldea.
         investigator:
+          short: "Cada noche averigua si una persona es un hombre lobo."
           name: Vidente
           night_prompt: "¿A quién mira la Vidente? Díselo en voz baja: hombre lobo o no."
           summary: La Vidente miró a %{name}.
@@ -273,6 +304,7 @@ es:
 
             Ganas con la aldea.
         jester:
+          short: "Gana por su cuenta si la aldea lo expulsa."
           name: Tonto
           rules: |-
             Vas por tu cuenta. Ganas, y la partida termina, si la aldea te expulsa. Hazte el sospechoso para que te expulsen, pero sin que se den cuenta.
@@ -295,6 +327,7 @@ es:
 
             Ganas con la aldea.
         bomb:
+          short: "Quien lo visite de noche hace explotar sus pociones: mueren los dos."
           name: Alquimista
           exploded: "Las pociones de %{bomb} explotaron. %{visitor} fue de visita y quedó atrapado en la explosión."
           rules: |-
@@ -302,6 +335,7 @@ es:
 
             Ganas con la aldea.
         veteran:
+          short: "Sobrevive a un ataque de los hombres lobo, y quien lo atacó no puede hablar al día siguiente."
           name: Herrero
           defense_announcement: Alguien se metió con el herrero anoche y perdió. Está demasiado magullado para hablar hoy.
           rules: |-
@@ -309,6 +343,7 @@ es:
 
             Ganas con la aldea.
         vigilante:
+          short: "Una sola bala de plata en toda la partida, para disparar a cualquiera cualquier noche."
           name: Cazador
           night_prompt: "¿A quién dispara el Cazador? Una sola bala de plata para toda la partida: elige Nadie para guardarla."
           summary: El Cazador le disparó a %{name}. La bala de plata se gastó.
@@ -318,6 +353,7 @@ es:
 
             Ganas con la aldea.
         silencer:
+          short: "Está con los hombres lobo. Cada noche hechiza a una persona: su poder nocturno falla."
           name: Hechicera
           night_prompt: ¿A quién hechiza la Hechicera?
           summary: La Hechicera hechizó a %{name}.

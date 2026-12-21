@@ -47,6 +47,8 @@ class GamesController < GmController
   def update
     if @game.update(game_params)
       @game.broadcast_tv
+      # Werewolf to Mafia, or a new name: phones show both.
+      @game.send_phones_along
       redirect_to @game, notice: t("flash.games.updated")
     else
       render :edit, status: :unprocessable_content

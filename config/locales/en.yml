@@ -106,14 +106,29 @@ en:
     mafia: The Mafia
     jester: The Jester
 
+  # The roles at a glance (games/_cheatsheet), one line each: roles.<key>.short.
+  cheatsheet:
+    button: "Roles"
+    title: "All the roles"
+    in_game:
+      one: "In this game"
+      other: "In this game × %{count}"
+    close: "Got it"
+    wins:
+      town: "Wins once every member of the Mafia is out."
+      mafia: "Wins once there are as many of them as everyone else."
+      neutral: "Has their own way to win."
+
   roles:
     townsperson:
+      short: "No power at night. By day, talks, watches and votes."
       name: Townsperson
       rules: |-
         You have no power at night. By day, talk, watch and vote: find the Mafia and vote them out.
 
         You win with the town, once every member of the Mafia is out.
     mafia:
+      short: "Each night, together, they kill one person."
       name: Mafia
       night_prompt: Who do the Mafia kill?
       summary: The Mafia went after %{name}.
@@ -123,6 +138,7 @@ en:
 
         You win with the Mafia, once there are as many of you as everyone else.
     doctor:
+      short: "Each night, protects one person. It can be themselves."
       name: Doctor
       night_prompt: Who does the Doctor protect?
       summary: The Doctor protected %{name}.
@@ -132,6 +148,7 @@ en:
 
         You win with the town.
     investigator:
+      short: "Each night, finds out if one person is in the Mafia."
       name: Investigator
       night_prompt: "Who does the Investigator look into? Tell them quietly: Mafia, or not."
       summary: The Investigator looked into %{name}.
@@ -141,12 +158,14 @@ en:
 
         You win with the town.
     jester:
+      short: "Wins alone if the town votes them out."
       name: Jester
       rules: |-
         You're on your own. You win, and the game ends, if the town votes you out. Act suspicious enough to get voted out, but not so much that they see through it.
 
         If you're killed at night, you just lose.
     boxer:
+      short: "Each night, punches one person, who can't speak the next day."
       name: Boxer
       night_prompt: Who does the Boxer punch?
       summary: The Boxer punched %{name}.
@@ -157,6 +176,7 @@ en:
 
         You win with the town.
     grandma:
+      short: "Shoots the first person to visit her at night, friend or not. One shot."
       name: Grandma
       shot_visitor: "%{grandma} shot %{visitor} with her shotgun. It's empty now."
       rules: |-
@@ -164,6 +184,7 @@ en:
 
         You win with the town.
     bomb:
+      short: "Anyone who visits them at night sets them off: both die."
       name: Bomb
       exploded: "%{bomb} exploded. %{visitor} touched them and was caught in the blast."
       rules: |-
@@ -171,6 +192,7 @@ en:
 
         You win with the town.
     veteran:
+      short: "Survives a Mafia attack, and the attacker can't speak the next day."
       name: Veteran
       defense_announcement: Someone picked a fight with a veteran last night and lost. They're too beaten up to speak today.
       rules: |-
@@ -178,6 +200,7 @@ en:
 
         You win with the town.
     vigilante:
+      short: "One bullet for the whole game, to shoot anyone on any night."
       name: Vigilante
       night_prompt: "Who does the Vigilante shoot? One bullet for the whole game: pick No one to save it."
       summary: The Vigilante shot %{name}. The bullet is spent.
@@ -187,6 +210,7 @@ en:
 
         You win with the town.
     silencer:
+      short: "In the Mafia. Each night, makes one person's night power fail."
       name: Silencer
       night_prompt: Who does the Silencer silence?
       summary: The Silencer silenced %{name}.
@@ -197,6 +221,7 @@ en:
 
         You win with the Mafia.
     mayor:
+      short: "Once a game, whoever they vote for goes out, whatever the count."
       name: Mayor
       decree_checkbox: Mayor's decree (once a game)
       decree_announcement: "By the Mayor's decree, %{name} is out."
@@ -237,6 +262,9 @@ en:
 
   flavors:
     werewolf:
+      cheatsheet:
+        wins:
+          town: "Wins once every werewolf is out."
       teams:
         town: The village
         mafia: The werewolves
@@ -252,6 +280,7 @@ en:
 
             You win with the village, once every werewolf is out.
         mafia:
+          short: "Each night, together, they attack one person."
           name: Werewolf
           night_prompt: Who do the werewolves attack?
           summary: The werewolves went after %{name}.
@@ -261,6 +290,7 @@ en:
 
             You win with the werewolves, once there are as many of you as everyone else.
         doctor:
+          short: "Each night, protects one person. It can be themselves."
           name: Healer
           night_prompt: Who does the Healer protect?
           summary: The Healer protected %{name}.
@@ -270,6 +300,7 @@ en:
 
             You win with the village.
         investigator:
+          short: "Each night, finds out if one person is a werewolf."
           name: Seer
           night_prompt: "Who does the Seer look at? Tell them quietly: werewolf, or not."
           summary: The Seer looked at %{name}.
@@ -279,6 +310,7 @@ en:
 
             You win with the village.
         jester:
+          short: "Wins alone if the village votes them out."
           name: Fool
           rules: |-
             You're on your own. You win, and the game ends, if the village votes you out. Act suspicious enough to get voted out, but not so much that they see through it.
@@ -301,6 +333,7 @@ en:
 
             You win with the village.
         bomb:
+          short: "Anyone who visits them at night sets off their potions: both die."
           name: Alchemist
           exploded: "%{bomb}'s potions exploded. %{visitor} came calling and was caught in the blast."
           rules: |-
@@ -308,6 +341,7 @@ en:
 
             You win with the village.
         veteran:
+          short: "Survives a werewolf attack, and the attacker can't speak the next day."
           name: Blacksmith
           defense_announcement: Someone picked a fight with the blacksmith last night and lost. They're too beaten up to speak today.
           rules: |-
@@ -315,6 +349,7 @@ en:
 
             You win with the village.
         vigilante:
+          short: "One silver bullet for the whole game, to shoot anyone on any night."
           name: Hunter
           night_prompt: "Who does the Hunter shoot? One silver bullet for the whole game: pick No one to save it."
           summary: The Hunter shot %{name}. The silver bullet is spent.
@@ -324,6 +359,7 @@ en:
 
             You win with the village.
         silencer:
+          short: "On the werewolves' side. Each night, hexes one person: their night power fails."
           name: Hexer
           night_prompt: Who does the Hexer hex?
           summary: The Hexer hexed %{name}.

@@ -1,4 +1,5 @@
 <% content_for :title, @game.name %>
+<% content_for :top_bar, render("games/cheatsheet_button") %>
 <% if @me %>
   <%# Live: this seat's own stream (Player#card_stream), so a new deal or
       being voted out shows without a reload, and a seat the GM frees goes
@@ -49,3 +50,5 @@
     </section>
   <% end %>
 <% end %>
+<%# No counts here: which roles are in play is the GM's to tell. %>
+<%= render "games/cheatsheet", game: @game %>

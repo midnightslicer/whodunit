@@ -102,5 +102,7 @@ module Roles
     # The rules on a player's own card (plays/_card): what they do, how
     # they win.
     def self.rules(game) = game.t("roles.#{key}.rules")
+    # What they do in one line, for the cheatsheet (games/_cheatsheet).
+    def self.short(game) = game.t("roles.#{key}.short")
   end
 end

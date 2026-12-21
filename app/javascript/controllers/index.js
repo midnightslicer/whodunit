@@ -54,3 +54,6 @@ application.register("resync", ResyncController)
 
 import AutoSubmitController from "./auto_submit_controller"
 application.register("auto-submit", AutoSubmitController)
+
+import CheatsheetController from "./cheatsheet_controller"
+application.register("cheatsheet", CheatsheetController)

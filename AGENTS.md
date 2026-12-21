@@ -87,7 +87,11 @@ user's choice (account page), else the browser's. The TV uses the GM's
 A player's phone uses its own browser's. Hearth Auth's sign-in pages are
 English only (`hearth_auth.en.yml`). The admin pages are English too.
 
-Adding a role: `docs/adding-a-role.md`, plus `rules` and a
+The roles cheatsheet (`games/_cheatsheet`, a dialog on the GM's page and
+players' phones) lists every role by its `short` line. A phone's never says
+which roles are in play; only the GM's does.
+
+Adding a role: `docs/adding-a-role.md`, plus `rules`, `short` and a
 `flavors.werewolf.roles.<key>` entry in both locales.
 
 ## How a game runs

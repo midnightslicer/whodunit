@@ -32,6 +32,7 @@ class RolesTest < ActiveSupport::TestCase
     Roles::REGISTRY.each_value do |role|
       assert_nothing_raised { I18n.t("roles.#{role.key}.name", raise: true) }
       assert_nothing_raised { I18n.t("roles.#{role.key}.rules", raise: true) }
+      assert_nothing_raised { I18n.t("roles.#{role.key}.short", raise: true) }
       next unless role.has_night_action?
 
       assert_nothing_raised { I18n.t("roles.#{role.key}.night_prompt", raise: true) }
@@ -47,7 +48,7 @@ class RolesTest < ActiveSupport::TestCase
     Roles::REGISTRY.each_value do |role|
       %i[en es].each do |locale|
         I18n.with_locale(locale) do
-          words = [ role.display_name(game), role.rules(game) ]
+          words = [ role.display_name(game), role.rules(game), role.short(game) ]
           words += [ role.night_prompt(game) ] if role.has_night_action?
           words.each { |text| assert_no_match(/mafia/i, text, "#{locale} #{role.key}: #{text}") }
         end

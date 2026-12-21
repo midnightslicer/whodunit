@@ -26,6 +26,7 @@
         data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:before-morph-attribute->keep-draft#keepOpen turbo:morph-element->keep-draft#morphed turbo:submit-start->keep-draft#sent">
     <header class="play-header">
       <%= link_to new_play_path, class: "nav-brand" do %><%= icon(:moon) %><span><%= app_name %></span><% end %>
+      <%= yield :top_bar %>
     </header>
     <div class="overlay-stack">
       <div class="flash-stack" id="flash">

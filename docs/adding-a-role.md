@@ -16,6 +16,7 @@ A new role is exactly four changes:
    **and every other file in `config/locales/`** (currently `es.yml`, an
    untranslated template — add the English text there too).
    `test/i18n_completeness_test.rb` fails the build if the files drift.
+   Include `short`, its one line on the roles cheatsheet.
 4. **Add tests** — behavior in `test/models/game_engine_test.rb`, and
    update the night-roles list in `test/models/roles_test.rb` if the role
    acts at night. `roles_test.rb` automatically verifies your locale keys

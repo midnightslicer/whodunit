@@ -1,4 +1,5 @@
 <% content_for :title, @game.name %>
+<% content_for :top_bar, render("games/cheatsheet_button") %>
 <%# Live: players joining from their phones, or the game moved on from
     another device, refresh this page in place (Game#broadcast_to_gm). %>
 <%= turbo_stream_from @game, :gm %>
@@ -54,3 +55,4 @@
   <% end %>
   <%= render "games/event_log", game: @game %>
 <% end %>
+<%= render "games/cheatsheet", game: @game, counts: @game.players.filter_map(&:role_key).tally %>
