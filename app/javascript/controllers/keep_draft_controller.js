@@ -12,8 +12,9 @@ export default class extends Controller {
   keep(event) {
     const field = event.target
     const incoming = event.detail.newElement
-    // An open dialog (cropping a photo) is something half done too.
-    if (incoming && field instanceof HTMLDialogElement && field.open) {
+    // An open dialog (cropping a photo) is something half done too. The
+    // roles cheatsheet is only for reading, so it updates while open.
+    if (incoming && field instanceof HTMLDialogElement && field.open && !isCheatsheet(field)) {
       event.preventDefault()
       return
     }
@@ -26,7 +27,7 @@ export default class extends Controller {
   // menus are left out: using one is meant to close it.
   keepOpen(event) {
     const { target, detail } = event
-    if (target instanceof HTMLDetailsElement && detail.attributeName === "open" &&
+    if ((target instanceof HTMLDetailsElement || isCheatsheet(target)) && detail.attributeName === "open" &&
         detail.mutationType === "remove" && !target.matches("[data-controller~=menu]")) event.preventDefault()
   }
 
@@ -45,6 +46,7 @@ export default class extends Controller {
   }
 }
 
+const isCheatsheet = (el) => el.matches?.("dialog[data-controller~=cheatsheet]")
 const isField = (el) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
 const isToggle = (el) => el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")
 

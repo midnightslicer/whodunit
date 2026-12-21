@@ -1,15 +1,18 @@
-<%# Every role at a glance, in this game's words (Werewolf or Mafia), over
+<%# The roles at a glance, in this game's words (Werewolf or Mafia), over
     the page so nothing under it moves: on the GM's game page and on
     players' phones. The button is games/_cheatsheet_button, in the top bar.
-    Phones get every role the app has and no hint of which are in play.
-    Only the GM's marks those: pass counts, { role_key => how many }.
-    Locals: game, counts (GM only). %>
+    While a game is being played it lists only the roles in it, for
+    everyone; before and after, every role the app has. How many of each,
+    and what's been dealt before the start, is the GM's alone: pass counts,
+    { role_key => how many }. Locals: game, counts (GM only). %>
 <% counts = local_assigns.fetch(:counts, {}) %>
+<% playing = game.active? %>
+<% listed = playing ? Roles::REGISTRY.values & game.roles_in_play : Roles::REGISTRY.values %>
 <dialog id="cheatsheet" class="cheatsheet" aria-labelledby="cheatsheet_title" data-controller="cheatsheet"
         data-action="click->cheatsheet#backdrop click@window->cheatsheet#openFrom turbo:before-cache@document->cheatsheet#close">
-  <h2 id="cheatsheet_title"><%= icon(:book) %><%= t("cheatsheet.title") %></h2>
+  <h2 id="cheatsheet_title"><%= icon(:book) %><%= playing ? t("cheatsheet.title_playing") : t("cheatsheet.title") %></h2>
   <div class="cheatsheet-body" tabindex="0" role="region" aria-labelledby="cheatsheet_title">
-    <% Roles::REGISTRY.values.group_by(&:team).each do |team, roles| %>
+    <% listed.group_by(&:team).each do |team, roles| %>
       <section class="cheatsheet-team team-<%= team %>">
         <h3><%= game.t("teams.#{team}") %></h3>
         <p><%= game.t("cheatsheet.wins.#{team}") %></p>
@@ -17,7 +20,12 @@
           <% roles.each do |role| %>
             <div>
               <dt><%= role.display_name(game) %>
-                <% if counts[role.key] %><span class="status-chip status-completed"><%= t("cheatsheet.in_game", count: counts[role.key]) %></span><% end %>
+                <% count = counts[role.key].to_i %>
+                <% if playing && count > 1 %>
+                  <span class="status-chip status-completed">× <%= count %></span>
+                <% elsif !playing && count.positive? %>
+                  <span class="status-chip status-completed"><%= t("cheatsheet.in_game", count: count) %></span>
+                <% end %>
               </dt>
               <dd><%= role.short(game) %></dd>
             </div>

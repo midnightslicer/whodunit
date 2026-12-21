@@ -110,6 +110,7 @@ en:
   cheatsheet:
     button: "Roles"
     title: "All the roles"
+    title_playing: "The roles in this game"
     in_game:
       one: "In this game"
       other: "In this game × %{count}"

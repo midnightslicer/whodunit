@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // The roles cheatsheet (games/_cheatsheet): opens from anything with
 // data-cheatsheet-open, closes with its button, Escape or a tap outside. It
 // lies over the page, so whatever is half done underneath stays as it was;
-// live refreshes leave it open (keep_draft_controller).
+// live refreshes update it and leave it open (keep_draft_controller).
 export default class extends Controller {
   openFrom(event) {
     if (event.target.closest("[data-cheatsheet-open]") && !this.element.open) this.element.showModal()
