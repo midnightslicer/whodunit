@@ -13,7 +13,7 @@ class InvitationJoinTest < ActionDispatch::IntegrationTest
     invitation = invite
     get invitation_path(invitation.raw_token)
     assert_response :success
-    assert_select "h1", "Join Who Done It"
+    assert_select "h1", "Join Whodunit"
     assert_select "input[name='user[email]'][readonly][value=?]", "sam@example.com"
 
     post join_invitation_path(invitation.raw_token),

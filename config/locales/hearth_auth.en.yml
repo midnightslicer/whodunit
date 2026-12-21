@@ -1,11 +1,11 @@
-# Hearth Auth's words, where Who Done It says it differently (the gem's own
+# Hearth Auth's words, where Whodunit says it differently (the gem's own
 # are in its config/locales/en.yml).
 en:
   hearth_auth:
     sessions:
       no_account: "New here? Accounts are by invitation; ask whoever runs this server for a link."
     setup:
-      heading: "Welcome! Let's set up Who Done It"
+      heading: "Welcome! Let's set up Whodunit"
       intro: "This takes about a minute. You'll be the admin: you can run games straight away, and invite other game masters later."
     invitation_mailer:
       subject: "You're invited to %{app}"

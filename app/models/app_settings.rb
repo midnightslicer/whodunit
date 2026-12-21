@@ -2,7 +2,7 @@
 # variables as a fallback, so a server can be configured either from the
 # admin screens or entirely from its env (handy for Kamal and Compose).
 module AppSettings
-  DEFAULT_APP_NAME = "Who Done It".freeze
+  DEFAULT_APP_NAME = "Whodunit".freeze
 
   module_function
 

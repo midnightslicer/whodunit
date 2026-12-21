@@ -1,4 +1,4 @@
-# Kamal 2+ deploy config for Who Done It. Nothing here needs editing: copy
+# Kamal 2+ deploy config for Whodunit. Nothing here needs editing: copy
 # .env.kamal.example to .env.kamal, fill it in, `source .env.kamal`, then
 # run `bin/kamal setup` once and `bin/kamal deploy` after.
 # No application secrets are needed: SECRET_KEY_BASE is generated on first
