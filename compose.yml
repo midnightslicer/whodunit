@@ -1,8 +1,8 @@
-# Run Werewolf on one machine: `docker compose up -d`, then open
+# Run Who Done It on one machine: `docker compose up -d`, then open
 # http://localhost:3000 and enter the setup code from `docker compose logs web`.
 #
 # Everything is optional; set any of these in a .env file next to this one:
-#   APP_URL=https://werewolf.example.com public address used in email links
+#   APP_URL=https://who-done-it.example.com public address used in email links
 #   FORCE_SSL=true                        when a reverse proxy serves https
 #   SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / SMTP_FROM
 #   TRUSTED_PROXIES=173.245.48.0/20,...   only behind a public-IP proxy/CDN

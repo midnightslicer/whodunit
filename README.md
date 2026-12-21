@@ -1,4 +1,4 @@
-# Werewolf
+# Who Done It
 
 Run the party game of villagers and hidden werewolves from your phone, with
 the game up on the TV and everyone's role on their own phone.
@@ -33,7 +33,7 @@ or Kamal.
 With Docker installed:
 
 ```sh
-git clone <this repo> werewolf && cd werewolf
+git clone https://github.com/midnightslicer/who-done-it.git && cd who-done-it
 docker compose up -d --build
 docker compose logs web | grep -A2 "setup code"
 ```
@@ -52,12 +52,12 @@ Optional settings go in a `.env` file next to `compose.yml`:
 
 | Variable | What it does |
 | --- | --- |
-| `APP_URL` | Public address used in email links, e.g. `https://werewolf.example.com`; its host is then the only one accepted (plus `APP_HOSTS`) |
+| `APP_URL` | Public address used in email links, e.g. `https://who-done-it.example.com`; its host is then the only one accepted (plus `APP_HOSTS`) |
 | `FORCE_SSL=true` | Set when a reverse proxy serves the app over https. Compose defaults to `false` (plain http on a LAN, so cookies aren't https-only) |
 | `APP_HOSTS` | Extra hostnames to accept (comma separated), e.g. a LAN name. With neither this nor `APP_URL` set, any Host header is accepted |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Email, if you'd rather not enter it in Admin > Settings |
 | `TRUSTED_PROXIES` | Only behind a proxy or CDN on a public address (Cloudflare, say): its IP ranges, comma separated, so sign-in rate limits count each visitor rather than the proxy. Not needed for Kamal, Docker or a LAN proxy |
-| `APP_NAME` | The app's name before an admin changes it (default "Werewolf") |
+| `APP_NAME` | The app's name before an admin changes it (default "Who Done It") |
 
 **https matters.** Passkeys and the copy buttons only work over https (or on
 `http://localhost`). On plain http over a LAN the app still works with

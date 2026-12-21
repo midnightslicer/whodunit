@@ -55,7 +55,7 @@ class SetupFlowTest < ActionDispatch::IntegrationTest
     user = User.sole
     assert user.admin?
     assert_equal "alex", user.username, "their TV address, from their first name"
-    assert_equal "Werewolf", AppSettings.app_name
+    assert_equal "Who Done It", AppSettings.app_name
     assert_equal "http://www.example.com", Setting.get("app_url")
 
     follow_redirect!

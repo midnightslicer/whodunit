@@ -73,8 +73,8 @@ class AdminPagesTest < ActionDispatch::IntegrationTest
   test "invitation emails name the app and the link" do
     invitation = Invitation.create!(email: "sam@example.com", invited_by: @admin)
     mail = HearthAuth::InvitationMailer.invite(invitation, "https://werewolf.example.com/invitations/abc")
-    assert_equal "You're invited to Werewolf", mail.subject
+    assert_equal "You're invited to Who Done It", mail.subject
     assert_includes mail.text_part.body.to_s, "https://werewolf.example.com/invitations/abc"
-    assert_includes mail.html_part.body.to_s, "Werewolf"
+    assert_includes mail.html_part.body.to_s, "Who Done It"
   end
 end

@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-# Werewolf production image.
-#   docker build -t werewolf .
-#   docker run -d -p 3000:3000 -v werewolf_storage:/rails/storage werewolf
+# Who Done It production image.
+#   docker build -t who-done-it .
+#   docker run -d -p 3000:3000 -v who_done_it_storage:/rails/storage who-done-it
 # No secrets are required: the entrypoint creates SECRET_KEY_BASE on the
 # storage volume the first time it starts.
 

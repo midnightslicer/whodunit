@@ -4,7 +4,8 @@ Guide for AI assistants and humans working in this repo.
 
 ## What this is
 
-**Werewolf**: a game master's helper for the party game of villagers and
+**Who Done It** (first called Werewolf, a name the server's Kamal service, storage
+volume and session cookie keep): a game master's helper for the party game of villagers and
 hidden werewolves, played round a table. The GM runs the whole game from
 their phone. A TV shows the game at `/watch/<username>` (no sign-in, easy
 to type on a remote). Players join on their own phones with a four-letter
@@ -129,7 +130,7 @@ One active game per GM (`only_one_active_game_per_user`).
   the name.
 - **Reuse the class vocabulary** in `app/assets/stylesheets/application.css`
   (shell, `form-card`, `btn-*`, `person-card`, `status-chip`, `empty-state`,
-  …). Werewolf's own pieces are at the end of that file.
+  …). Who Done It's own pieces are at the end of that file.
 - **Icons**: `icon(:name)` / `icon_label(:name, "Text")`; add Lucide paths to
   `IconsHelper::ICONS`.
 - **Motion**: `--ease-spring`, `--ease-out`, `--fast`, `--medium`;

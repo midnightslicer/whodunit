@@ -43,7 +43,7 @@
       </div>
       <div class="form-field">
         <%= f.label :smtp_from, "From address" %>
-        <%= f.text_field :smtp_from, value: @settings["smtp_from"], placeholder: "Werewolf <werewolf@example.com>" %>
+        <%= f.text_field :smtp_from, value: @settings["smtp_from"], placeholder: "Who Done It <games@example.com>" %>
       </div>
       <div class="form-field">
         <%= f.check_box :smtp_tls, { checked: @smtp_tls }, "1", "0" %>
