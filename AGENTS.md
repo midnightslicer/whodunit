@@ -128,9 +128,11 @@ One active game per GM (`only_one_active_game_per_user`).
   borrow status colours (`.team-town`, `.team-mafia`, `.team-neutral`).
   Players have no account: `player_color_style` picks a palette colour from
   the name.
-- **Reuse the class vocabulary** in `app/assets/stylesheets/application.css`
+- **Reuse the class vocabulary** in `hearth.css`, from the `hearth_ui` gem
   (shell, `form-card`, `btn-*`, `person-card`, `status-chip`, `empty-state`,
-  …). Whodunit's own pieces are at the end of that file.
+  …). `app/assets/stylesheets/application.css` holds only
+  Whodunit's own pieces and loads after it. A change every Hearth app
+  should have goes in the gem (github.com/midnightslicer/hearth).
 - **Icons**: `icon(:name)` / `icon_label(:name, "Text")`; add Lucide paths to
   `IconsHelper::ICONS`.
 - **Motion**: `--ease-spring`, `--ease-out`, `--fast`, `--medium`;

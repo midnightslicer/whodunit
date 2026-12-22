@@ -3,7 +3,7 @@ class ApplicationController < ActionController::Base
   # 111, Firefox 113), :has() (Firefox 121) and canvas roundRect (Safari 16).
   # Rails's :modern (Safari 17.2+) shut out every iPhone 8/X and older iPad,
   # which can't go past iOS 16. Smart-TV browsers lag too. Popovers (Safari
-  # 17, Firefox 125) degrade to an open box (application.css).
+  # 17, Firefox 125) degrade to an open box (hearth.css).
   SUPPORTED_BROWSERS = { safari: 16.4, chrome: 111, firefox: 121, opera: 97, ie: false }.freeze
   allow_browser versions: SUPPORTED_BROWSERS
 
