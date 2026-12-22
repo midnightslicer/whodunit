@@ -4,8 +4,8 @@ Guide for AI assistants and humans working in this repo.
 
 ## What this is
 
-**Whodunit** (first called Werewolf, a name the server's Kamal service, storage
-volume and session cookie keep): a game master's helper for the party game of villagers and
+**Whodunit** (first called Werewolf, a name the session
+cookie keeps): a game master's helper for the party game of villagers and
 hidden werewolves, played round a table. The GM runs the whole game from
 their phone. A TV shows the game at `/watch/<username>` (no sign-in, easy
 to type on a remote). Players join on their own phones with a four-letter

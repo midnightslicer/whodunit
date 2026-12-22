@@ -4,10 +4,8 @@
 # No application secrets are needed: SECRET_KEY_BASE is generated on first
 # boot and kept on the storage volume (see entrypoint.sh).
 
-# The app was called Werewolf first. The service, image and storage volume
-# keep that name: renaming them would start the live site on an empty database.
-service: werewolf
-image: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME").downcase %>/werewolf
+service: whodunit
+image: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME").downcase %>/whodunit
 
 servers:
   web:
@@ -52,7 +50,7 @@ aliases:
 
 # SQLite database, the generated secret, and uploads. Single app instance.
 volumes:
-  - "werewolf_storage:/rails/storage"
+  - "whodunit_storage:/rails/storage"
 
 # Bridge fingerprinted assets between deploys to avoid 404s mid-flight.
 asset_path: /rails/public/assets
