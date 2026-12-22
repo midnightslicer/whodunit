@@ -71,7 +71,8 @@ export default class extends Controller {
     const avatar = tile.querySelector(".person-avatar").cloneNode(true)
     const name = document.createElement("span")
     name.className = "ballot-current-name"
-    name.textContent = tile.querySelector(".target-name").textContent
+    // A vote for yourself says so, in the server's words: "Sam (themselves)".
+    name.textContent = input.dataset.label || input.dataset.name || this.skipValue
     current.replaceChildren(avatar, name)
   }
 

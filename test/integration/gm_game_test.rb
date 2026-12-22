@@ -132,6 +132,9 @@ class GmGameTest < ActionDispatch::IntegrationTest
         assert_select "input[type=radio][name='ballots[#{voter.id}]'][checked]", 1
         assert_select ".target-tile:has(input[value='#{voter.id}']) .target-name", /\A#{voter.name}/
         assert_select ".target-tile:has(input[value='#{voter.id}']) .target-self", "themselves"
+        # What the ballot's button says once it's picked (vote_tally_controller).
+        assert_select "input[value='#{voter.id}'][data-label='#{voter.name} (themselves)']", 1
+        assert_select "input[data-label]", 1
       end
     end
     assert_select "[data-controller=vote-tally] .vote-tally"

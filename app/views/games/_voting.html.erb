@@ -55,9 +55,9 @@
             <% living.each do |target| %>
               <label class="target-tile">
                 <%= radio_button_tag field, target.id, chosen == target, id: "ballots_#{voter.id}_#{target.id}",
-                      data: { name: target.name, action: "click->vote-tally#pick" } %>
+                      data: { name: target.name, label: (t(".self", name: target.name) if target == voter), action: "click->vote-tally#pick" } %>
                 <%= player_avatar(target) %>
-                <span class="target-name"><%= target.name %><% if target == voter %><small class="target-self"><%= t(".self_tag") %></small><% end %></span>
+                <span class="target-name"><%= target.name %><% if target == voter %> <small class="target-self"><%= t(".self_tag") %></small><% end %></span>
               </label>
             <% end %>
           </fieldset>
