@@ -26,7 +26,8 @@ export default class extends Controller {
     this.order = []
     this.tapping = true
     this.show()
-    this.barTarget.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.barTarget.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" })
   }
 
   show() {

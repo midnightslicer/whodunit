@@ -555,8 +555,18 @@
 .form-row.is-even:has(+ .name-hint) { margin-bottom: 0; }
 .form-hint.name-hint { margin-bottom: 1.125rem; }
 
+/* ---------- Reduced motion ----------
+ * Things fade instead of moving. Hearth does its own; this is the same for
+ * Whodunit's own motion, and test/reduced_motion_test.rb finds what's missing.
+ */
 @media (prefers-reduced-motion: reduce) {
-  .confirm-dialog[open], .changelog-dialog[open], .cheatsheet[open], .role-card-face, .tv-news p.is-latest,
-  .tv-phase-night .icon, .tv-phase-dawn .icon, .tv-idle-icon .icon { animation: none; }
+  @keyframes sheet-up { from { opacity: 0; } }
+  .choice-tile:active .choice-tile-body,
+  .deck-step:active, .target-tile:active, .seat-choice:active { transform: none; }
+  .choice-tile-body, .deck-step, .target-tile, .seat-choice {
+    transition: border-color var(--fast) ease, background var(--fast) ease;
+  }
+  .ballot-change { transition: none; }
   .seat-row.is-lifted { rotate: 0deg; scale: 1; }
+  .seat-row.is-lifted, .seat-row.is-lifted.is-settling { transition: none; }
 }

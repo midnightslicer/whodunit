@@ -137,7 +137,9 @@ One active game per GM (`only_one_active_game_per_user`).
   `IconsHelper::ICONS`.
 - **Motion**: `--ease-spring`, `--ease-out`, `--fast`, `--medium`;
   entrances use fill-mode `backwards`; hover movement only inside
-  `(hover: hover)`; reduced motion respected.
+  `(hover: hover)`. Everything that moves has a reduced-motion version (a
+  fade, or still), at the end of `application.css`; `ReducedMotionTest` finds
+  what's missing.
 - **Voice**: say what will happen, say what happened by name, "Never mind"
   not Cancel, errors say what didn't change. No jargon.
 - **Accounts by invitation only** (Devise `:registerable` off). First run is
