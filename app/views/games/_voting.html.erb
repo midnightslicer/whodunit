@@ -7,7 +7,7 @@
     and moves on to the next voter (vote_tally_controller), and the tally
     at the bottom says what will happen. A reopened vote comes back filled
     in. Locals: game. %>
-<% living = game.players.alive.with_attached_photo.to_a %>
+<% living = game.players.select(&:alive?) %>
 <% decree_available = Roles::Mayor.decree_available?(game) %>
 <% prior_ballots = game.votes.where(day_number: game.day_number).index_by(&:voter_player_id) %>
 <div class="phase-intro">
@@ -28,7 +28,7 @@
         <div class="ballot-main">
           <%= player_avatar(voter) %>
           <span class="ballot-name" id="ballot_voter_<%= voter.id %>"><%= voter.name %></span>
-          <% voter.status_effects.each do |effect| %>
+          <% status_effects(voter).each do |effect| %>
             <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
           <% end %>
         </div>

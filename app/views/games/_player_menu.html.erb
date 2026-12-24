@@ -12,7 +12,7 @@
         <% if player.alive? %>
           <%= button_to game_override_elimination_path(game), params: { player_id: player.id },
                         form: { data: { turbo_confirm: t("games.player_menu.eliminate_confirm", name: player.name) } } do %><%= icon_label(:skull, t("games.player_menu.eliminate")) %><% end %>
-          <% if player.role_effects.include?(:silenced) %>
+          <% if role_effects(player).include?(:silenced) %>
             <%= button_to game_override_unsilence_path(game), params: { player_id: player.id } do %><%= icon_label(:message, t("games.player_menu.unsilence")) %><% end %>
           <% else %>
             <%= button_to game_override_silence_path(game), params: { player_id: player.id } do %><%= icon_label(:mic_off, t("games.player_menu.silence")) %><% end %>

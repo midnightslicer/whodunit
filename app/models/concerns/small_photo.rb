@@ -5,8 +5,10 @@
 #
 #   small_photo :avatar
 #
-# gives `avatar` (has_one_attached), `avatar_saved?`, and a `remove_avatar`
-# flag for the form's "Remove photo" box (a newly chosen photo wins over it).
+# gives `avatar` (has_one_attached), `avatar_saved?`, `avatar_version` (for
+# its address: a new photo is a new address, so browsers can keep each one for
+# good) and a `remove_avatar` flag for the form's "Remove photo" box (a newly
+# chosen photo wins over it).
 module SmallPhoto
   extend ActiveSupport::Concern
 
@@ -24,8 +26,13 @@ module SmallPhoto
 
       # A stored photo, ignoring one that's attached but failed validation.
       define_method(:"#{name}_saved?") do
-        attachment = public_send(name)
-        attachment.attached? && attachment.blob.persisted?
+        attachment_changes[name.to_s].nil? && public_send(:"#{name}_attachment").present?
+      end
+
+      # The time is there because a restored backup can use an id again.
+      define_method(:"#{name}_version") do
+        attachment = public_send(:"#{name}_attachment")
+        "#{attachment.blob_id}-#{attachment.created_at.to_i}" if attachment
       end
 
       before_validation do

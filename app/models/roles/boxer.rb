@@ -22,16 +22,14 @@ module Roles
       )
     end
 
-    def self.status_effects(game, player)
-      return [] unless player.alive?
-
+    def self.status_effects(game)
       # The recorded action alone isn't enough: an intercepted punch (the
       # Boxer silenced, or shot visiting Grandma) is recorded but never
       # lands, so also require the night's punch event.
-      punched = game.night_actions.exists?(
-        day_number: game.day_number, action_type: night_action_type, target_player: player
-      ) && game.game_events.exists?(event_type: "player_punched", day_number: game.day_number)
-      punched ? [ :silenced ] : []
+      return {} unless game.game_events.exists?(event_type: "player_punched", day_number: game.day_number)
+
+      game.night_actions.where(day_number: game.day_number, action_type: night_action_type)
+        .pluck(:target_player_id).compact.index_with { [ :silenced ] }
     end
   end
 end

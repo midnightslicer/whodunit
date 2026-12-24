@@ -49,6 +49,9 @@ Rails.application.routes.draw do
     resource :rematch, only: :create
   end
 
+  # A GM's profile photo. The version changes with the photo.
+  get "avatars/:user_id/:version", to: "avatars#show", as: :avatar, constraints: { user_id: /\d+/, version: /\d+-\d+/ }
+
   # Everyone's own account: profile, the TV address, language. Password,
   # passkeys and two-step verification come from hearth_auth_routes.
   namespace :account do

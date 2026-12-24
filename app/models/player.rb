@@ -66,7 +66,10 @@ class Player < ApplicationRecord
   # seat picker.
   after_update_commit :broadcast_card,
     if: -> { saved_change_to_role_key? || saved_change_to_alive? || saved_change_to_name? || saved_change_to_claim_pending? }
-  after_update_commit -> { broadcast_refresh_to self, :card, claim_digest_before_last_save },
+  # At dawn nobody knows yet who died tonight, so when the GM undoes a death
+  # every phone hears: one hearing alone would know it had been killed.
+  after_update_commit -> { game.send_phones_along }, if: -> { saved_change_to_alive? && game.dawn? }
+  after_update_commit -> { LiveUpdates.refresh(self, :card, claim_digest_before_last_save) },
     if: -> { saved_change_to_claim_digest? && claim_digest_before_last_save.present? }
 
   # Taken off the table (or the whole game deleted): the phone finds out now,
@@ -109,15 +112,17 @@ class Player < ApplicationRecord
   # own cookie and in its own language. The stream is this seat's and this
   # claim's alone.
   def broadcast_card
-    broadcast_refresh_to(*card_stream) if claimed?
+    LiveUpdates.refresh(*card_stream) if claimed?
   end
 
   # Effect keys applied to this player, contributed by any role in play,
   # then patched by the GM's silence override (which lasts until the next
   # night begins, same lifespan as a role-inflicted silence). The GM dawn
   # screen reads this directly to brief the GM before the results go public.
-  def role_effects
-    effects = game.roles_in_play.flat_map { |role| role.status_effects(game, self) }
+  # inflicted: Game#inflicted_effects, for a page that asks about the whole
+  # table (GamesHelper#role_effects works it out once).
+  def role_effects(inflicted = game.inflicted_effects)
+    effects = alive? ? inflicted.fetch(id, []) : []
     case silence_override
     when "silenced" then effects | [ :silenced ]
     when "unsilenced" then effects - [ :silenced ]
@@ -129,7 +134,8 @@ class Player < ApplicationRecord
   # voting form only show once the night's results are announced, so dawn
   # stays spoiler-free.
   def status_effects
-    return [] unless %w[day voting].include?(game.public_status.to_s)
+    return [] unless game.effects_public?
+
     role_effects
   end
 

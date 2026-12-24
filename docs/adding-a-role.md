@@ -37,7 +37,7 @@ the class name (`Roles::Boxer` → `"boxer"`) — don't override it.
 | `night_priority` | `50` | Resolution order matters. Lower runs first: 10 protections, 50 kills, 90 aftermath effects. Use a distinct number when order relative to another role matters. |
 | `resolve_night(night, action)` | no-op | The recorded action has consequences. `night` is the shared `Roles::NightContext`; `action` is this role's `NightAction` (its `target_player` may be nil). |
 | `intercept_night_action(night, action)` | `false` | The role *reacts* to other roles' actions (bodyguard, trap, Grandma's shotgun). Called for every role in play — even ones without night actions — as each action comes up for resolution. Return `true` to cancel the action; the interceptor handles all consequences itself. |
-| `status_effects(game, player)` | `[]` | The role inflicts a lasting, visible condition. Return effect keys (symbols) currently on `player` — any player, not just holders of this role. Rendered as `t("effects.<key>")` badges on the live page, GM roster, and voting form. |
+| `status_effects(game)` | `{}` | The role inflicts a lasting, visible condition. Return who has it: `{ player_id => [ :effect_key ] }`, for any player, not just holders of this role. Asked once for the whole table, so answer with one query, not one per player; the dead are dropped for you. Rendered as `t("effects.<key>")` badges on the live page, GM roster, and voting form. |
 | `win_condition_met?(game)` | `false` | The role (or its team) has a special win. Checked by `GameOutcome` after each public state change; neutral roles are checked before team wins. A neutral winner is recorded under the role's key — add a `winners.<key>` locale entry. |
 | `on_death(game, player)` | no-op | Dying triggers something (runs right after the player is eliminated). |
 | `suggested_count(player_count)` | `0` | The role belongs in the default deal on the setup screen. Townsperson is the filler: seats no role claims become Townspeople. |
@@ -118,13 +118,9 @@ module Roles
       )
     end
 
-    def self.status_effects(game, player)
-      return [] unless player.alive? && %w[day voting].include?(game.public_status.to_s)
-
-      punched = game.night_actions.exists?(
-        day_number: game.day_number, action_type: night_action_type, target_player: player
-      )
-      punched ? [ :punched ] : []
+    def self.status_effects(game)
+      game.night_actions.where(day_number: game.day_number, action_type: night_action_type)
+        .pluck(:target_player_id).compact.index_with { [ :punched ] }
     end
   end
 end
@@ -136,9 +132,9 @@ Points worth copying:
   `status_effects` derives "punched today" from the recorded action for
   the current `day_number` (night N precedes day N), so the effect expires
   by itself next night and phase-reopen undoes it with no extra code.
-- **`game.public_status` gates visibility.** During dawn the live page
-  still shows "night", so the badge stays hidden until the GM begins the
-  day — same pattern as death announcements.
+- **`Player#status_effects` gates visibility.** The role reports the punch
+  for the whole day; the badge stays hidden until the GM begins the day
+  (`Game#effects_public?`) — same pattern as death announcements.
 - **Priority 90** puts the punch after kills so punching the night's
   victim doesn't announce anything.
 - Its tests live in `test/models/game_engine_test.rb` (`--- Boxer ---`

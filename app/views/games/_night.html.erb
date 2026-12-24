@@ -5,7 +5,7 @@
     out (and whether the table saw the role) or killed at night (keep
     calling it so nobody can tell). A reopened night comes back filled in
     (PhaseReopener). Locals: game. %>
-<% living = game.players.alive.with_attached_photo.to_a %>
+<% living = game.players.select(&:alive?) %>
 <% prior_actions = game.night_actions.where(day_number: game.day_number).to_a %>
 <% active = game.active_night_roles %>
 <% in_play = game.roles_in_play %>

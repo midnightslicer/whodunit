@@ -54,7 +54,23 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert @member.reload.avatar.attached?
 
     get games_path
-    assert_select ".nav-avatar img[src*='/rails/active_storage/']"
+    photo = css_select(".nav-avatar img").first["src"]
+    get photo
+    assert_response :success
+    assert_match "private", response.headers["Cache-Control"]
+    assert_match "immutable", response.headers["Cache-Control"], "the browser keeps it; no shared cache does"
+
+    # Another GM can't open it; an admin (the people list) can.
+    sign_out @member
+    get photo
+    assert_response :redirect
+    sign_in users(:outsider)
+    get photo
+    assert_response :not_found
+    sign_out users(:outsider)
+    sign_in users(:admin)
+    get photo
+    assert_response :success
   end
 
   test "the TV address can be changed, and the old one stops working" do

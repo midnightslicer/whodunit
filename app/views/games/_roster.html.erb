@@ -2,7 +2,7 @@
     GM's alone), who's out and how, and a menu per player for overrides.
     Locals: game. %>
 <section class="form-card roster">
-  <h3><%= icon(:users) %><%= t(".heading", count: game.players.alive.count, total: game.players.size) %></h3>
+  <h3><%= icon(:users) %><%= t(".heading", count: game.players.select(&:alive?).size, total: game.players.size) %></h3>
   <p class="form-hint"><%= icon(:lock) %><%= t(".gm_only_hint") %></p>
-  <%= render "games/seat_list", game: game, players: game.players.with_attached_photo.to_a, editable: false %>
+  <%= render "games/seat_list", game: game, players: game.players.to_a, editable: false %>
 </section>

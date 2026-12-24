@@ -69,9 +69,11 @@
   <% unless game.completed? %>
     <details class="help-details play-extras">
       <summary><%= t("plays.card.more") %></summary>
-      <%= form_with model: player, url: play_photo_path(game.join_code), method: :patch, scope: :player, multipart: true do |f| %>
-        <%= render "shared/photo_picker", form: f, attribute: :photo, preview: player_avatar(player), autosave: true,
-                   label: t("plays.card.photo_label"), hint: t("plays.card.photo_hint") %>
+      <% unless player.awaiting_approval? %>
+        <%= form_with model: player, url: play_photo_path(game.join_code), method: :patch, scope: :player, multipart: true do |f| %>
+          <%= render "shared/photo_picker", form: f, attribute: :photo, preview: player_avatar(player), autosave: true,
+                     label: t("plays.card.photo_label"), hint: t("plays.card.photo_hint") %>
+        <% end %>
       <% end %>
       <%= button_to play_seat_path(game.join_code), method: :delete, class: "btn btn-quiet btn-small",
                     form: { data: { turbo_confirm: t("plays.card.leave_confirm", name: player.name) } } do %><%= icon_label(:undo, t("plays.card.leave")) %><% end %>

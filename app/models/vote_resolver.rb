@@ -45,17 +45,16 @@ class VoteResolver
     @game.votes.where(day_number: @game.day_number).delete_all
     decree_invoked = ballots["mayor_decree"].present? && Roles::Mayor.decree_available?(@game)
     living = @game.players.alive.index_by(&:id)
-    living.each_value do |voter|
+    # One insert for the whole table. Nothing for Vote's validations to catch:
+    # one ballot per living voter, and the day's old ones are gone.
+    votes = living.values.map do |voter|
       target_id = ballots[voter.id.to_s].presence
       # A name that isn't a living player (gone since the form loaded) is a skip.
       target = target_id && living[target_id.to_i]
-      @game.votes.create!(
-        day_number: @game.day_number,
-        voter_player: voter,
-        target_player: target,
-        mayor_decree: decree_invoked && voter.role_key == Roles::Mayor.key && target.present?
-      )
+      { day_number: @game.day_number, voter_player_id: voter.id, target_player_id: target&.id,
+        mayor_decree: decree_invoked && voter.role_key == Roles::Mayor.key && target.present? }
     end
+    @game.votes.insert_all!(votes) if votes.any?
   end
 
   def eliminate_decree_target

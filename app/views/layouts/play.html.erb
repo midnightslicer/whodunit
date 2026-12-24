@@ -19,7 +19,7 @@
     <%# Hearth's stylesheet (hearth_ui gem), then every file in app/assets/stylesheets. %>
     <%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= app_script_tags %>
   </head>
   <%# A player's phone: no account, no nav. Just the app's name, the page,
       and flashes. Signed out, so application.js keeps nothing in Turbo's

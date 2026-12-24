@@ -81,4 +81,16 @@ class TableFixesTest < ActiveSupport::TestCase
     assert_equal %w[B A], game.players.reload.map(&:name)
     assert_equal 1, @players.first.reload.seat_number
   end
+
+  test "silenced twice in one night (punched, and beaten by the Veteran) is one badge" do
+    game = users(:outsider).games.create!(name: "Twice", flavor: "mafia", status: :day, day_number: 1)
+    mafia, boxer, veteran = %w[mafia boxer veteran].map { |role| game.players.create!(name: role, role_key: role) }
+    game.night_actions.create!(day_number: 1, actor_player: mafia, action_type: "kill", target_player: veteran)
+    game.night_actions.create!(day_number: 1, actor_player: boxer, action_type: "punch", target_player: mafia)
+    %w[player_punched veteran_defense].each { |type| game.log_event!(event_type: type, description: type) }
+
+    assert_equal [ :silenced ], mafia.status_effects
+    assert_empty boxer.status_effects
+    assert_empty veteran.status_effects
+  end
 end

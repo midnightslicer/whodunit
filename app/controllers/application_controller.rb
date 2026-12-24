@@ -11,6 +11,7 @@ class ApplicationController < ActionController::Base
   include HearthAuth::SetupGate
 
   before_action :set_current_context
+  around_action :batch_live_updates
   around_action :switch_locale
   around_action :use_browser_time_zone
 
@@ -21,6 +22,8 @@ class ApplicationController < ActionController::Base
   def set_current_context
     Current.user = current_user
   end
+
+  def batch_live_updates(&) = LiveUpdates.batch(&)
 
   def app_name
     AppSettings.app_name

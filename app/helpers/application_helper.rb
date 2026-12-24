@@ -24,14 +24,12 @@ module ApplicationHelper
 
   # What goes inside a GM's .person-avatar disc: their photo, else initials.
   def avatar_content(user)
-    user.avatar_saved? ? photo_tag(user.avatar) : initials(user.display_name)
+    user.avatar_saved? ? photo_tag(user) : initials(user.display_name)
   end
 
-  # A stored photo (SmallPhoto) as an <img>, for signed-in pages. The
-  # signed link is made once per page however many times the face shows.
-  def photo_tag(attachment)
-    (@photo_tags ||= {})[attachment.blob_id] ||=
-      image_tag(rails_blob_path(attachment, only_path: true), alt: "", loading: "lazy", decoding: "async")
+  # A GM's photo as an <img> (AvatarsController).
+  def photo_tag(user)
+    image_tag(avatar_path(user, user.avatar_version), alt: "", loading: "lazy", decoding: "async")
   end
 
   # A GM's disc: their photo, else initials, in their colour.
@@ -45,8 +43,18 @@ module ApplicationHelper
   # their own; seat colours would hint at nothing, so they share the
   # accent. Works on pages without sign-in (the TV, phones): the photo
   # comes through PlayerPhotosController's expiring link.
+  #
+  # Drawn once per page for each player and class: the voting page shows
+  # every face once per voter, and signing the photo's link is the slow part.
   def player_avatar(player, class: nil)
-    css = [ "person-avatar", "player-avatar", binding.local_variable_get(:class) ].compact.join(" ")
+    css = binding.local_variable_get(:class)
+    return build_player_avatar(player, css) unless player.persisted?
+
+    (@player_avatars ||= {})[[ player.id, css ]] ||= build_player_avatar(player, css)
+  end
+
+  def build_player_avatar(player, extra)
+    css = [ "person-avatar", "player-avatar", extra ].compact.join(" ")
     content = if player.photo_saved?
       image_tag(player_photo_path(PlayerPhotosController.link_id(player), v: player.photo.blob.id), alt: "", decoding: "async")
     else

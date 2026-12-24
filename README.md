@@ -56,7 +56,7 @@ Optional settings go in a `.env` file next to `compose.yml`:
 | `FORCE_SSL=true` | Set when a reverse proxy serves the app over https. Compose defaults to `false` (plain http on a LAN, so cookies aren't https-only) |
 | `APP_HOSTS` | Extra hostnames to accept (comma separated), e.g. a LAN name. With neither this nor `APP_URL` set, any Host header is accepted |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Email, if you'd rather not enter it in Admin > Settings |
-| `TRUSTED_PROXIES` | Only behind a proxy or CDN on a public address (Cloudflare, say): its IP ranges, comma separated, so sign-in rate limits count each visitor rather than the proxy. Not needed for Kamal, Docker or a LAN proxy |
+| `TRUSTED_PROXIES` | Only behind a proxy or CDN on a public address (Cloudflare, say): its IP ranges, comma separated, so sign-in rate limits count each visitor rather than the proxy. Kamal's `config/deploy.yml` already lists Cloudflare's. Not needed for Kamal, Docker or a LAN proxy on their own |
 | `APP_NAME` | The app's name before an admin changes it (default "Whodunit") |
 
 **https matters.** Passkeys and the copy buttons only work over https (or on

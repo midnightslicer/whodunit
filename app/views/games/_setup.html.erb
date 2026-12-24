@@ -1,6 +1,6 @@
 <%# Setup: who's playing (from the GM or their own phones), where they sit,
     the deal, then Start. Locals: game. %>
-<% players = game.players.with_attached_photo.to_a %>
+<% players = game.players.to_a %>
 
 <%# How players join: on their phones, with the code (also on the TV). %>
 <div class="invite-banner join-banner">

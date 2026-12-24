@@ -31,7 +31,7 @@
     <% if game.players.any? %>
       <p class="tv-count"><%= t("tvs.screen.at_the_table", count: game.players.size) %></p>
       <ul class="tv-roster" id="tv_roster" data-tv-fit-target="roster">
-        <% game.players.with_attached_photo.each do |player| %>
+        <% game.players.each do |player| %>
           <li class="tv-player<%= " is-joined" if player.claimed? %>" id="<%= dom_id(player, :tv) %>">
             <%= player_avatar(player) %>
             <span class="tv-player-name"><%= player.name %></span>
@@ -62,7 +62,7 @@
       </div>
     <% end %>
     <ul class="tv-roster" id="tv_roster" data-tv-fit-target="roster">
-      <% game.players.with_attached_photo.each do |player| %>
+      <% game.players.each do |player| %>
         <% shown_alive = game.completed? ? player.alive? : game.publicly_alive?(player) %>
         <%# An id per tile, so a live update morphs each one in place (its
             photo too) rather than building the roster again. %>
@@ -71,7 +71,7 @@
           <span class="tv-player-name"><%= player.name %></span>
           <% chips = capture do %>
             <% if shown_alive %>
-              <% player.status_effects.each do |effect| %>
+              <% status_effects(player).each do |effect| %>
                 <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
               <% end %>
             <% else %>

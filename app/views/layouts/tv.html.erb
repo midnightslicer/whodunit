@@ -18,7 +18,8 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%# The GM's colour, so the TV feels like theirs. %>
     <%= theme_tokens_tag(@user) %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= app_script_tags %>
+    <%= script_preload_tag(AssetsHelper::CABLE) %>
   </head>
   <%# The TV: no nav, no tab bar, never scrolls. It fills the screen, and
       tv_fit_controller.js splits the roster into the biggest tiles that fit. %>

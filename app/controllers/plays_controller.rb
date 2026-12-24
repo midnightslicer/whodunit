@@ -21,9 +21,7 @@ class PlaysController < ApplicationController
   # address, and every phone fetches its card at every step of the game.
   WRONG_CODES_PER_MINUTE = 20
   # Taking seats, for a whole table at once.
-  rate_limit to: 60, within: 1.minute, only: %i[claim join photo leave], name: "play-seat", with: -> {
-    redirect_to new_play_path, alert: t("plays.flash.too_many")
-  }
+  rate_limit to: 60, within: 1.minute, only: %i[claim join photo leave], name: "play-seat", with: -> { turn_away }
 
   before_action :set_game, except: %i[new find]
   before_action :set_me, except: %i[new find]
@@ -39,7 +37,7 @@ class PlaysController < ApplicationController
     game = Game.find_by_join_code(params[:code])
     count_wrong_code unless game
     if too_many_wrong_codes?
-      redirect_to new_play_path, alert: t("plays.flash.too_many")
+      turn_away
     elsif game
       redirect_to play_path(game.join_code)
     else
@@ -49,6 +47,9 @@ class PlaysController < ApplicationController
   end
 
   def show
+    # Never written to the phone's disk: it may show a role, and phones get
+    # passed round the table.
+    response.headers["Cache-Control"] = "no-store"
     # The GM has moved on to a new game: go there. To this phone's seat if
     # it was brought along (a rematch, or "bring the people"), where it
     # waits for the first night; otherwise to the join page.
@@ -121,6 +122,8 @@ class PlaysController < ApplicationController
   # A new face (or none) for your seat.
   def photo
     return redirect_to(play_path(params[:code])) unless @me
+    # It goes on the TV: not until the GM says this phone is really them.
+    return redirect_to(play_path(@game.join_code), alert: t("plays.flash.photo_after_ok")) if @me.awaiting_approval?
 
     if @me.update(params.expect(player: [ :photo, :remove_photo ]))
       @game.broadcast_to_gm
@@ -147,13 +150,25 @@ class PlaysController < ApplicationController
     return if @game
 
     count_wrong_code
-    redirect_to new_play_path,
-      alert: too_many_wrong_codes? ? t("plays.flash.too_many") : t("plays.flash.no_game", code: params[:code].to_s.upcase)
+    return turn_away if too_many_wrong_codes?
+
+    redirect_to new_play_path, alert: t("plays.flash.no_game", code: params[:code].to_s.upcase)
   end
 
   def set_me
-    @me = @game.players.find_by(claim_digest: device_digest)
-    redirect_to new_play_path, alert: t("plays.flash.too_many") if @me.nil? && too_many_wrong_codes?
+    token = cookies.signed[DEVICE_COOKIE]
+    @me = @game.players.find_by(claim_digest: Player.digest_device(token)) if token.present?
+    return turn_away if @me.nil? && too_many_wrong_codes?
+
+    device_token # a new phone gets its cookie now, before it takes a seat
+  end
+
+  # Past a limit, a right code has to look exactly like a wrong one, or
+  # guessing goes on at full speed: no device cookie, and never in the GM's
+  # language (switch_locale finds it from the code).
+  def turn_away
+    message = I18n.with_locale(browser_locale || I18n.default_locale) { t("plays.flash.too_many") }
+    redirect_to new_play_path, alert: message
   end
 
   def count_wrong_code
@@ -164,7 +179,12 @@ class PlaysController < ApplicationController
     self.class.cache_store.read_counter(wrong_codes_key).to_i > WRONG_CODES_PER_MINUTE
   end
 
-  def wrong_codes_key = "play-wrong-codes:#{request.remote_ip}"
+  # By network for IPv6: one home (or one guesser) has a whole /64 to pick
+  # addresses from.
+  def wrong_codes_key
+    ip = IPAddr.new(request.remote_ip).native
+    "play-wrong-codes:#{ip.ipv6? ? ip.mask(64) : ip}"
+  end
 
   # The phone's token, made the first time it's needed. httponly: no script
   # on the page can read it.
@@ -187,6 +207,8 @@ class PlaysController < ApplicationController
     return if @game.active?
 
     newer = @game.user.games.unfinished.where(created_at: @game.created_at..).where.not(id: @game.id)
+    return if newer.none? # nearly always, and every phone asks
+
     token = cookies.signed[DEVICE_COOKIE]
     seated = token.present? &&
       newer.joins(:players).where(players: { claim_digest: Player.digest_device(token) }).order(created_at: :desc).first
@@ -208,7 +230,6 @@ class PlaysController < ApplicationController
   # A player's phone speaks its own browser's language; the GM's when the
   # browser's isn't one the app has.
   def switch_locale(&)
-    gm = Game.find_by_join_code(params[:code])&.user
-    I18n.with_locale(browser_locale || gm&.locale.presence || I18n.default_locale, &)
+    I18n.with_locale(browser_locale || Game.find_by_join_code(params[:code])&.user&.locale.presence || I18n.default_locale, &)
   end
 end

@@ -1,3 +1,4 @@
 class Current < ActiveSupport::CurrentAttributes
-  attribute :user, :settings
+  # live_updates: the request's pending broadcasts (LiveUpdates).
+  attribute :user, :settings, :live_updates
 end

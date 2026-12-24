@@ -32,7 +32,8 @@
     <%= stylesheet_link_tag "hearth_auth", "data-turbo-track": "reload" %>
     <%# Their profile colour, as accent and tint tokens (after the stylesheet, so it wins). %>
     <%= theme_tokens_tag %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= app_script_tags %>
+    <%= script_preload_tag("account") unless user_signed_in? %>
   </head>
 
   <%# data-signed-in: application.js empties Turbo's page cache on a signed-out
@@ -65,7 +66,8 @@
 
     <% if user_signed_in? %>
       <%= render "layouts/tab_bar" %>
-      <%= render "layouts/changelog" %>
+      <%# Only when it will open by itself, or the page has a button for it. %>
+      <%= render "layouts/changelog" if content_for?(:changelog_button) || AppVersion.unseen_by?(current_user) %>
     <% end %>
     <%= render "layouts/confirm" %>
   </body>

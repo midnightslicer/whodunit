@@ -65,12 +65,14 @@ module Roles
 
     # --- Ongoing effects and endings ----------------------------------
 
-    # Effect keys this role currently inflicts on `player` (any player, not
-    # just holders of this role). Rendered as badges on the live page, GM
-    # roster, and voting form via t("effects.<key>"). Report the effect for
-    # the whole day it applies to — Player#status_effects handles hiding it
-    # until the night's results are announced.
-    def self.status_effects(game, player) = []
+    # Effect keys this role currently inflicts, by the id of the player who
+    # has them: { player_id => [ :silenced ] } (any player, not just holders
+    # of this role). Asked once for the whole table, so answer with one query,
+    # not one per player. Rendered as badges on the live page, GM roster, and
+    # voting form via t("effects.<key>"). Report the effect for the whole day
+    # it applies to — Player hides it until the night's results are
+    # announced, and drops it for the dead.
+    def self.status_effects(game) = {}
 
     # Once-per-game powers (Vigilante bullet, Grandma shell, Mayor decree)
     # expose a key here — the label lives at abilities.<key> — so the GM

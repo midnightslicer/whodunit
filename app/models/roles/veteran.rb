@@ -29,19 +29,16 @@ module Roles
       true
     end
 
-    def self.status_effects(game, player)
-      return [] unless player.alive?
-
+    def self.status_effects(game)
       # The recorded action alone isn't enough: a reopened night keeps its
       # actions for the pre-filled form but purges its events, so the
       # beating only shows once the night's defense actually resolved —
       # same pattern as the Boxer's punch.
-      attack = game.night_actions.find_by(
-        day_number: game.day_number, action_type: Mafia.night_action_type, actor_player: player
-      )
-      beaten = attack&.target_player&.role_key == key &&
-        game.game_events.exists?(event_type: "veteran_defense", day_number: game.day_number)
-      beaten ? [ :silenced ] : []
+      return {} unless game.game_events.exists?(event_type: "veteran_defense", day_number: game.day_number)
+
+      game.night_actions.where(day_number: game.day_number, action_type: Mafia.night_action_type)
+        .joins(:target_player).where(players: { role_key: key })
+        .pluck(:actor_player_id).index_with { [ :silenced ] }
     end
   end
 end

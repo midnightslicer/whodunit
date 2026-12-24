@@ -48,7 +48,7 @@
             <% unless editable %>
               <% if player.role_class %><span class="status-chip status-planned team-chip team-<%= player.role_class.team %>"><%= player.role_name %></span><% end %>
               <% if player.alive? %>
-                <% player.status_effects.each do |effect| %>
+                <% status_effects(player).each do |effect| %>
                   <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
                 <% end %>
               <% else %>

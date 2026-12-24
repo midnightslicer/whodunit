@@ -1,6 +1,14 @@
 # What's new, newest first: what people read in the "What's new" popup and
 # from the version number on the account page (AppVersion). Plain words,
 # one change per line, the way you'd say it at the table. date is optional.
+- version: "1.1"
+  date: 2026-12-23
+  changes:
+    - "Pages open a little faster, most of all the one you run the game from when there's a big table."
+    - "Players' phones have less to download when they join."
+    - "On a computer, moving the mouse over a game you're setting up doesn't put it on the TV any more. Opening it does."
+    - "Someone silenced twice in one night shows it once, not twice."
+    - "A phone that takes a seat mid-game can't change its photo until you've let it in."
 - version: "1.0"
   date: 2026-12-13
   changes:

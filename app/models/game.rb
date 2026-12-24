@@ -69,8 +69,13 @@ class Game < ApplicationRecord
   # This game's words: "flavors.werewolf.roles.mafia.name" ("Werewolf") if
   # the flavor has its own, else the shared "roles.mafia.name" ("Mafia").
   # The shared words are Mafia's, so a mafia game finds them all there.
+  #
+  # Plain words are remembered on this record, by language and flavor: a page
+  # names the same few roles for every seat.
   def t(key, **options)
-    I18n.t("flavors.#{flavor}.#{key}", **options, default: [ :"#{key}", *Array(options[:default]) ])
+    return translate(key, **options) if options.any?
+
+    ((@words ||= {})[[ I18n.locale, flavor ]] ||= {})[key.to_s] ||= translate(key)
   end
 
   def werewolf? = flavor == "werewolf"
@@ -115,7 +120,7 @@ class Game < ApplicationRecord
   # The GM's own screen, open on another device (or the same phone after
   # a player joins): a morph refresh, so typed drafts stay (keep_draft).
   def broadcast_to_gm
-    broadcast_refresh_to [ self, :gm ]
+    LiveUpdates.refresh(self, :gm)
   end
 
   # In progress: started but not over (night/day/voting/dawn).
@@ -131,6 +136,25 @@ class Game < ApplicationRecord
 
   def roles_in_play
     players.pluck(:role_key).uniq.compact.filter_map { |key| Roles::REGISTRY[key] }
+  end
+
+  # What the roles in play are doing to the living today, by player id:
+  # { 12 => [ :silenced ] }. One question per role for the whole table,
+  # rather than one per role per player.
+  def inflicted_effects
+    roles_in_play.map { |role| role.status_effects(self) }
+      .reduce({}) { |all, effects| all.merge(effects) { |_, a, b| a | b } }
+  end
+
+  # Badges for those effects show once the night's results are announced.
+  def effects_public? = day? || voting?
+
+  # Everyone at the table with their photos, fetched in one go, for a page
+  # or the TV to go through `players` as often as it likes. Only for
+  # showing: a resolver reads players afresh, as they change under it.
+  def load_table
+    ActiveRecord::Associations::Preloader.new(records: [ self ], associations: { players: { photo_attachment: :blob } }).call
+    self
   end
 
   # Roles that need a night-action prompt this night: has_night_action?,
@@ -200,6 +224,10 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def translate(key, **options)
+    I18n.t("flavors.#{flavor}.#{key}", **options, default: [ :"#{key}", *Array(options[:default]) ])
+  end
 
   def assign_join_code
     self.join_code ||= self.class.unused_join_code

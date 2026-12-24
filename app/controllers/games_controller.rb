@@ -5,8 +5,9 @@ class GamesController < GmController
   # their phones, a second device moving the phase on (Game#broadcast_to_gm).
   # Morph, so the page patches in place and half-typed fields stay.
   def index
-    @active_games = current_user.games.unfinished.includes(:players).order(updated_at: :desc)
-    @past_games = current_user.games.completed.includes(:players).order(updated_at: :desc).limit(50)
+    @active_games = current_user.games.unfinished.order(updated_at: :desc)
+    @past_games = current_user.games.completed.order(updated_at: :desc).limit(50)
+    @player_counts = Player.where(game_id: @active_games.map(&:id) + @past_games.map(&:id)).group(:game_id).count
   end
 
   # Opening a game that's being set up puts it on the TV, so its join code
@@ -14,6 +15,7 @@ class GamesController < GmController
   # played right now.
   def show
     current_user.show_on_tv(@game) if @game.setup? && !current_user.tv_game&.active?
+    @game.load_table
   end
 
   def new

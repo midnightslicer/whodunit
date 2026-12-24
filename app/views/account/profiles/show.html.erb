@@ -1,4 +1,7 @@
 <% content_for :title, t("account.profile.title") %>
+<% content_for :changelog_button, "yes" # layouts/application then includes the dialog %>
+<% content_for :head, script_preload_tag("account") %>
+<% content_for :head, script_preload_tag("photo") %>
 <div class="page-header">
   <h1><%= t("account.profile.title") %></h1>
   <%= link_to games_path, class: "btn btn-quiet btn-small" do %><%= icon_label(:layers, t("account.profile.my_games")) %><% end %>

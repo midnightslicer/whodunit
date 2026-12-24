@@ -97,15 +97,19 @@ class User < ApplicationRecord
 
   # Re-renders the TV for whatever tv_game is now, in the GM's language.
   def broadcast_tv
-    I18n.with_locale(tv_locale || I18n.default_locale) do
-      # Morphed, not swapped: the photos and the roster's fitted layout
-      # (tv_fit_controller.js) stay put, and only what changed updates.
-      broadcast_replace_to [ self, :tv ], target: "tv", partial: "tvs/screen", locals: { user: self, game: tv_game },
-        attributes: { method: :morph }
-    end
+    LiveUpdates.send_once([ :tv, id ]) { broadcast_tv_now }
   end
 
   private
+
+  def broadcast_tv_now
+    I18n.with_locale(tv_locale || I18n.default_locale) do
+      # Morphed, not swapped: the photos and the roster's fitted layout
+      # (tv_fit_controller.js) stay put, and only what changed updates.
+      broadcast_replace_to [ self, :tv ], target: "tv", partial: "tvs/screen", locals: { user: self, game: tv_game&.load_table },
+        attributes: { method: :morph }
+    end
+  end
 
   def apply_custom_color
     self.color = custom_color if custom_color.present?

@@ -33,14 +33,16 @@
       <article class="person-card game-card">
         <div class="person-identity">
           <div class="person-meta">
-            <%= link_to game.name, game, class: "person-name card-link" %>
+            <%# Opening one that's being set up puts it on the TV, so don't
+                fetch it just because the mouse passed over it. %>
+            <%= link_to game.name, game, class: "person-name card-link", data: { turbo_prefetch: (false if game.setup?) } %>
             <span class="meta-line"><%= phase_chip(game) %>
               <% unless game.setup? %><span><%= t(".day", day: game.day_number) %></span><% end %>
             </span>
           </div>
         </div>
         <p class="meta-line">
-          <%= icon(:users) %><%= t(".players", count: game.players.size) %>
+          <%= icon(:users) %><%= t(".players", count: @player_counts.fetch(game.id, 0)) %>
           · <%= t("games.flavor_names.#{game.flavor}") %>
           <% if game.setup? %> · <%= t(".code", code: game.join_code) %><% end %>
         </p>
@@ -62,7 +64,7 @@
             <td><%= link_to game.name, game %><br><small><%= l(game.updated_at.in_time_zone.to_date, format: :long) %></small></td>
             <td><%= game.winning_team_name || t(".no_winner") %></td>
             <td><%= game.day_number %></td>
-            <td><%= game.players.size %></td>
+            <td><%= @player_counts.fetch(game.id, 0) %></td>
           </tr>
         <% end %>
       </tbody>

@@ -11,7 +11,7 @@ class TvsController < ApplicationController
 
   def show
     @user = User.find_by!(username: params[:username].to_s.downcase)
-    @game = @user.tv_game
+    @game = @user.tv_game&.load_table
   end
 
   private

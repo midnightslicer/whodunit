@@ -1,4 +1,6 @@
 <% content_for :title, @game.name %>
+<% content_for :head, script_preload_tag(AssetsHelper::CABLE) %>
+<% content_for :head, script_preload_tag("table") unless @game.completed? %>
 <% content_for :top_bar, render("games/cheatsheet_button") %>
 <%# Live: players joining from their phones, or the game moved on from
     another device, refresh this page in place (Game#broadcast_to_gm). %>

@@ -756,6 +756,7 @@ en:
       seat_taken: Someone else just took that seat. Pick your name again.
       started: The game has started, so nobody new can join. Ask the game master.
       photo_saved: Photo saved.
+      photo_after_ok: You can change the photo once the game master lets you in.
       photo_removed: Photo removed.
       left: You gave the seat back.
 

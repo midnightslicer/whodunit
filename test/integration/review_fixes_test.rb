@@ -144,6 +144,38 @@ class ReviewFixesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "past the limit, a right code looks just like a wrong one" do
+    @gm.update_columns(locale: "es")
+    game, = play("mafia", "townsperson")
+    with_counting_cache do
+      right, wrong = [ game.join_code, "QQQQ" ].map do |code|
+        guesser = open_session
+        21.times { guesser.post find_play_path, params: { code: "ZZZZ" } }
+        [ -> { guesser.get play_path(code) }, -> { guesser.post find_play_path, params: { code: code } } ].map do |try|
+          try.call
+          cookies_set = Array(guesser.response.headers["Set-Cookie"]).flat_map(&:lines).map { |line| line[/\A[^=]+/] }
+          answer = [ guesser.response.status, guesser.response.location, cookies_set ]
+          guesser.follow_redirect!
+          answer << Nokogiri::HTML(guesser.response.body).css(".flash-alert").text.squish
+        end
+      end
+      assert_equal wrong, right
+      assert_not_includes right.flatten, "device"
+    end
+  end
+
+  test "an IPv6 guesser can't start again from the next address along" do
+    game, = play("mafia", "townsperson")
+    with_counting_cache do
+      from = ->(ip) { { "REMOTE_ADDR" => ip } }
+      21.times { |n| post find_play_path, params: { code: "ZZZZ" }, env: from["2001:db8:1:2::#{n + 1}"] }
+      post find_play_path, params: { code: game.join_code }, env: from["2001:db8:1:2::ffff"]
+      assert_redirected_to new_play_path
+      post find_play_path, params: { code: game.join_code }, env: from["2001:db8:1:3::1"]
+      assert_redirected_to play_path(game.join_code), "the house next door isn't shut out"
+    end
+  end
+
   test "a new game is named for the evening it is where the GM is" do
     sign_in @gm
     travel_to Time.utc(2026, 12, 20, 2) do # Saturday, 8pm in Chicago

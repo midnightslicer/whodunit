@@ -54,6 +54,13 @@ phone render and every live broadcast. How it's kept:
   the phone asks for its own page again, with its own cookie. Never
   broadcast a rendered card or role. The stream name includes the claim
   digest (`Player#card_stream`), so a freed seat's old phone hears nothing.
+- Every screen hears once per request, at the end and in seat order
+  (`LiveUpdates`), and a death undone at dawn tells every phone: a phone
+  that heard one refresh more than the others at dawn would give away who
+  died. Send phone and GM refreshes with `LiveUpdates.refresh`.
+- A phone's page is `no-store`, and nothing a game shows is cached on the
+  server or at the edge. If you ever cache a fragment, its key needs who's
+  looking, the language and the game's flavor.
 - The GM's game page gets refreshes too (`[game, :gm]`). Only the TV's
   stream (`[user, :tv]`) carries rendered HTML, and that's the public screen.
 
@@ -153,6 +160,31 @@ One active game per GM (`only_one_active_game_per_user`).
   **Deliberately left out:** PWA (no manifest or service worker), push
   notifications, the old Mafia data, Mafia's billing. Don't add them back
   without being asked.
+
+## Speed and caching
+
+- `test/integration/page_cost_test.rb` holds each page's query count, with a
+  growing table. Pages load the table once (`Game#load_table`) and go through
+  `game.players`; ask what roles inflict with the helpers `role_effects` and
+  `status_effects` (once per page, not per player). Resolvers read players
+  afresh: never have them rely on loaded ones.
+- **JavaScript** is split: `application.js` for every page, and
+  `app/javascript/bundles` for the GM's table, signing in and the account,
+  and photos, fetched when a page has one of their controllers
+  (`controllers/lazy.js`). A page that will need one says so with
+  `script_preload_tag`. Source maps are only built by `bin/dev`.
+- **Files**: digested ones under `/assets` are kept for a year, a missing one
+  never (`AssetCacheHeaders`); the rest of `public/` for an hour. Photos are
+  `private`, with an address that changes with the photo.
+- **Behind Cloudflare**: `config/deploy.yml` lists its addresses
+  (`TRUSTED_PROXIES`), so limits count the visitor (`ClientIpTest`).
+
+## Versions
+
+`AppVersion::CURRENT`, shown on the account page, and an entry at the top of
+`config/changelog.yml`, in plain words for the people who run games. The
+"What's new" dialog is only in a page when it will open by itself, or on the
+account page.
 
 ## Conventions
 

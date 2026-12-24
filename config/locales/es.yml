@@ -750,6 +750,7 @@ es:
       seat_taken: Alguien acaba de tomar ese lugar. Elige tu nombre otra vez.
       started: La partida ya empezó, así que nadie nuevo puede unirse. Pregúntale al narrador.
       photo_saved: Foto guardada.
+      photo_after_ok: Podrás cambiar la foto cuando el narrador te deje entrar.
       photo_removed: Foto quitada.
       left: Devolviste el lugar.
 

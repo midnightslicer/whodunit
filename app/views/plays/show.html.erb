@@ -1,4 +1,6 @@
 <% content_for :title, @game.name %>
+<% content_for :head, script_preload_tag(AssetsHelper::CABLE) if @me %>
+<% content_for :head, script_preload_tag("photo") unless @game.completed? %>
 <% content_for :top_bar, render("games/cheatsheet_button") %>
 <% if @me %>
   <%# Live: this seat's own stream (Player#card_stream), so a new deal or

@@ -1,6 +1,7 @@
 <%# Dawn: the night's results, for the GM to read out. The TV still shows
     the night until the GM begins the day. Locals: game. %>
-<% news = game.game_events.public_events.where(day_number: game.day_number, phase: "night").where.not(event_type: "game_started").chronological %>
+<% tonight = game_log(game).select { |event| event.day_number == game.day_number && event.phase == "night" } %>
+<% news = tonight.select { |event| event.public? && event.event_type != "game_started" } %>
 <div class="phase-intro">
   <h2><%= icon(:sunrise) %><%= t(".heading", day: game.day_number) %></h2>
   <p class="page-intro"><%= t(".hint") %></p>
@@ -14,9 +15,9 @@
       table only if your house rules announce saves), who was protected
       with no attack, and who can't speak today. Saves and
       protections are logged privately by NightResolver; the public news never mentions them. %>
-  <% saves = game.game_events.where(day_number: game.day_number, phase: "night", event_type: "saved", public: false).chronological.to_a %>
-  <% protections = game.game_events.where(day_number: game.day_number, phase: "night", event_type: "protected", public: false).chronological.to_a %>
-  <% silenced_players = game.players.alive.select { |player| player.role_effects.include?(:silenced) } %>
+  <% saves = tonight.select { |event| event.event_type == "saved" && !event.public? } %>
+  <% protections = tonight.select { |event| event.event_type == "protected" && !event.public? } %>
+  <% silenced_players = game.players.select { |player| player.alive? && role_effects(player).include?(:silenced) } %>
   <% if saves.any? || protections.any? || silenced_players.any? %>
     <div class="gm-notes">
       <p class="gm-notes-label"><%= icon(:lock) %><%= t(".only_you") %></p>

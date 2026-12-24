@@ -121,6 +121,24 @@ class PlayTest < ActionDispatch::IntegrationTest
     assert_select ".role-card-name", "Werewolf"
   end
 
+  test "a phone waiting for the GM's OK can't change the seat's photo" do
+    @game.update!(status: :night, day_number: 1)
+    post play_seat_path("WKND"), params: { player_id: @ana.id }
+    photo = { player: { photo: fixture_file_upload("avatar.png", "image/png") } }
+
+    get play_path("WKND")
+    assert_select "form[action='#{play_photo_path("WKND")}']", 0
+    patch play_photo_path("WKND"), params: photo
+    assert_redirected_to play_path("WKND")
+    assert_not @ana.reload.photo.attached?
+
+    @ana.update!(claim_pending: false)
+    get play_path("WKND")
+    assert_select "form[action='#{play_photo_path("WKND")}']", 1
+    patch play_photo_path("WKND"), params: photo
+    assert @ana.reload.photo.attached?
+  end
+
   test "the GM can turn away a phone that took the wrong seat mid-game" do
     @game.update!(status: :night, day_number: 1)
     post play_seat_path("WKND"), params: { player_id: @ana.id }

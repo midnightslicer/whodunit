@@ -7,7 +7,7 @@
 <section class="form-card">
   <h3><%= t(".reveal_heading") %></h3>
   <ul class="reveal-list">
-    <% game.players.with_attached_photo.each do |player| %>
+    <% game.players.each do |player| %>
       <li class="seat-row <%= "is-out" unless player.alive? %>">
         <span class="seat-number"><%= player.seat_number %></span>
         <%= player_avatar(player) %>
